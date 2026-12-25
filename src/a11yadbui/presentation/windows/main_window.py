@@ -1,8 +1,10 @@
 import logging
+import sys
 from collections.abc import Callable
+from pathlib import Path
 
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
-from PySide6.QtGui import QCloseEvent, QKeySequence, QShortcut
+from PySide6.QtGui import QCloseEvent, QIcon, QKeySequence, QShortcut
 from PySide6.QtWidgets import QMainWindow, QMessageBox, QStatusBar, QTabWidget, QWidget
 
 from a11yadbui import __version__
@@ -51,6 +53,22 @@ from a11yadbui.presentation.tabs.shell_tab import ShellTab
 from a11yadbui.presentation.theme import apply_theme
 
 logger = logging.getLogger(__name__)
+
+
+def _load_app_icon() -> QIcon:
+    """Resolve the bundled A11yAdbUI window icon across frozen and source runs."""
+    candidates: list[Path] = []
+    if getattr(sys, "frozen", False):
+        candidates.append(Path(sys.executable).resolve().parent / "resources" / "icons")
+    candidates.append(Path(__file__).resolve().parents[4] / "resources" / "icons")
+    for icon_dir in candidates:
+        for name in ("a11yadbui.png", "a11yadbui.ico"):
+            icon_path = icon_dir / name
+            if icon_path.is_file():
+                icon = QIcon(str(icon_path))
+                if not icon.isNull():
+                    return icon
+    return QIcon()
 
 
 class MainWindowSignalBridge(QObject):
@@ -118,6 +136,9 @@ class MainWindow(QMainWindow):
         apply_layout_direction()
 
         self.setWindowTitle("A11yAdbUI")
+        app_icon = _load_app_icon()
+        if not app_icon.isNull():
+            self.setWindowIcon(app_icon)
         self.resize(900, 600)
         self.setAccessibleName(_("A11yAdbUI Main Window"))
 

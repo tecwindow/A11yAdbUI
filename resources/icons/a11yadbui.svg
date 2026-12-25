@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="A11yAdbUI">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B2239"/>
+      <stop offset="100%" stop-color="#0E5A78"/>
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="232" height="232" rx="52" fill="url(#bg)" stroke="#7DD3FC" stroke-opacity="0.37" stroke-width="4"/>
+  <!-- Simplified Android dome -->
+  <line x1="94" y1="68" x2="78" y2="44" stroke="#3DDC84" stroke-width="9" stroke-linecap="round"/>
+  <line x1="162" y1="68" x2="178" y2="44" stroke="#3DDC84" stroke-width="9" stroke-linecap="round"/>
+  <path d="M 64 114 A 64 56 0 0 1 192 114 Z" fill="#3DDC84"/>
+  <circle cx="101" cy="90" r="7.5" fill="#0C3652"/>
+  <circle cx="155" cy="90" r="7.5" fill="#0C3652"/>
+  <!-- High-contrast terminal panel -->
+  <rect x="44" y="124" width="168" height="86" rx="20" fill="#081726" stroke="#38BDF8" stroke-width="4.5"/>
+  <polyline points="78,149 110,167 78,185" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="132" y1="185" x2="176" y2="185" stroke="#3DDC84" stroke-width="14" stroke-linecap="round"/>
+</svg>

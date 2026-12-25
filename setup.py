@@ -209,6 +209,7 @@ try:
             ("languages", "languages"),
             ("docs", "docs"),
             ("resources/android-bridge", "resources/android-bridge"),
+            ("resources/icons", "resources/icons"),
             *(
                 [("platform-tools", "platform-tools")]
                 if (
@@ -220,11 +221,19 @@ try:
         ],
     }
 
+    if sys.platform == "win32":
+        exe_icon = "resources/icons/a11yadbui.ico"
+    elif sys.platform == "darwin":
+        exe_icon = "resources/icons/a11yadbui.icns"
+    else:
+        exe_icon = "resources/icons/a11yadbui.png"
+
     executables = [
         Executable(
             script="src/a11yadbui/__main__.py",
             base=base,
             target_name="A11yAdbUI.exe" if sys.platform == "win32" else "A11yAdbUI",
+            icon=exe_icon if Path(exe_icon).is_file() else None,
         ),
     ]
 
