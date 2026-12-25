@@ -57,6 +57,16 @@ def open_documentation(doc_type: str, language: str = "en", parent: QWidget | No
         logger.info("Opening documentation: %s", url.toString())
         return bool(QDesktopServices.openUrl(url))
 
+    # When running from a source checkout before scripts/build_docs.py has run,
+    # fall back to the Markdown source file so F1/F2 still open useful docs.
+    md_target = docs_dir / f"{doc_type}_{suffix}.md"
+    if not md_target.exists():
+        md_target = docs_dir / f"{doc_type}_en.md"
+    if md_target.exists():
+        url = QUrl.fromLocalFile(str(md_target.resolve()))
+        logger.info("HTML docs missing; opening Markdown source: %s", url.toString())
+        return bool(QDesktopServices.openUrl(url))
+
     logger.warning("Documentation file not found in: %s", docs_dir)
     if parent is not None:
         title = _("User Guide") if doc_type == "user_guide" else _("What's New")

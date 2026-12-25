@@ -188,35 +188,51 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
 
 def _parse_inline(text: str) -> str:
-    """Format inline markdown elements: links, bold, italics, code, images."""
+    """Format inline markdown elements without corrupting code spans or HTML attributes."""
+    placeholders: list[str] = []
 
-    # Images: ![alt](url)
+    def _stash(html_fragment: str) -> str:
+        token = f"\x00PH{len(placeholders)}\x00"
+        placeholders.append(html_fragment)
+        return token
+
+    # Inline code first so markdown syntax inside backticks is never parsed.
+    text = re.sub(
+        r"`([^`]+)`",
+        lambda m: _stash(f"<code>{html.escape(m.group(1))}</code>"),
+        text,
+    )
+
+    # Images: ![alt](url) — stash so underscores in filenames/URLs are untouched.
     def repl_img(m: re.Match[str]) -> str:
         alt = html.escape(m.group(1))
         url = html.escape(m.group(2))
-        return f'<img src="{url}" alt="{alt}" loading="lazy">'
+        return _stash(f'<img src="{url}" alt="{alt}" loading="lazy">')
 
     text = re.sub(r"!\[(.*?)\]\((.*?)\)", repl_img, text)
 
-    # Links: [text](url)
+    # Links: [text](url) — format the label text recursively, protect href from emphasis regex.
     def repl_link(m: re.Match[str]) -> str:
-        label = html.escape(m.group(1))
+        label = _parse_emphasis(html.escape(m.group(1)))
         url = html.escape(m.group(2))
-        return f'<a href="{url}">{label}</a>'
+        return _stash(f'<a href="{url}">{label}</a>')
 
     text = re.sub(r"(?<!\!)\[(.*?)\]\((.*?)\)", repl_link, text)
 
-    # Inline code: `code`
-    text = re.sub(r"`(.*?)`", lambda m: f"<code>{html.escape(m.group(1))}</code>", text)
+    text = _parse_emphasis(text)
 
-    # Bold: **bold** or __bold__
-    text = re.sub(r"\*\*(.*?)\*\*", r"<strong>\1</strong>", text)
-    text = re.sub(r"__(.*?)__", r"<strong>\1</strong>", text)
+    for idx, fragment in enumerate(placeholders):
+        text = text.replace(f"\x00PH{idx}\x00", fragment)
+    return text
 
-    # Italics: *italic* or _italic_
-    text = re.sub(r"(?<!\*)\*(?!\*)(.*?)(?<!\*)\*(?!\*)", r"<em>\1</em>", text)
-    text = re.sub(r"(?<!_)_(?!_)(.*?)(?<!_)_(?!_)", r"<em>\1</em>", text)
 
+def _parse_emphasis(text: str) -> str:
+    """Apply bold and italic markers while ignoring underscores inside identifiers."""
+    text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
+    text = re.sub(r"__(.+?)__", r"<strong>\1</strong>", text)
+    text = re.sub(r"(?<!\*)\*(?!\s)(.+?)(?<!\s)\*(?!\*)", r"<em>\1</em>", text)
+    # Only treat _text_ as italics on word boundaries so snake_case names stay intact.
+    text = re.sub(r"(?<![A-Za-z0-9_])_(?!\s)(.+?)(?<!\s)_(?![A-Za-z0-9_])", r"<em>\1</em>", text)
     return text
 
 
@@ -259,7 +275,7 @@ def markdown_to_html(md_text: str, is_arabic: bool = False) -> str:
                         for cell in row:
                             html_out.append(f"<td>{_parse_inline(cell)}</td>")
                         html_out.append("</tr>")
-                    html_out.append("tbody>")
+                    html_out.append("</tbody>")
                 html_out.append("</table>")
             in_table = False
             table_rows = []
