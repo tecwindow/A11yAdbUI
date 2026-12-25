@@ -1,6 +1,6 @@
 # Companion app
 
-`a11yadbui-bridge.apk` is the [A11yAdbUI Android Bridge](https://github.com/MesterPerfect/A11yAdbUIAndroidBridge) app bundled with A11yAdbUI and offered for optional installation on connected devices. Its capabilities will be expanded in future releases. `bridge.json` says which version it is, how it was signed and which commit it was built from.
+`a11yadbui-bridge.apk` is the [A11yAdbUI Android Bridge](https://github.com/tecwindow/A11yAdbUIAndroidBridge) app bundled with A11yAdbUI and offered for optional installation on connected devices. Its capabilities will be expanded in future releases. `bridge.json` says which version it is, how it was signed and which commit it was built from.
 
 To update it, download both files from a release of the bridge project and replace the ones here. A11yAdbUI offers the update to devices that have a lower `version_code`.
 
