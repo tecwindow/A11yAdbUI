@@ -292,6 +292,31 @@ def test_broken_bundle_is_ignored(tmp_path: Path) -> None:
     assert find_bundled_bridge([tmp_path]) is None
 
 
+def test_bundle_with_mismatched_sha256_is_ignored(tmp_path: Path) -> None:
+    folder = tmp_path / "resources" / "android-bridge"
+    folder.mkdir(parents=True)
+    (folder / "a11yadbui-bridge.apk").write_bytes(b"tampered")
+    (folder / "bridge.json").write_text(
+        json.dumps({"version_code": 1, "sha256": "0" * 64}), encoding="utf-8"
+    )
+    assert find_bundled_bridge([tmp_path]) is None
+
+
+def test_list_packages_system_filter_still_uses_bridge(tmp_path: Path) -> None:
+    connector = FakeConnector([BridgeApp("com.android.settings", "Settings", "14", 34, ICON_A)])
+    manager, adb = _manager(tmp_path, connector)
+    adb.responses["-d"] = _ok()
+    adb.responses["-f"] = _ok(
+        f"package:/system/priv-app/Settings.apk=com.android.settings\n"
+        f"package:/data/app/bridge.apk={BRIDGE_PACKAGE}\n"
+    )
+
+    packages = _package_manager(manager, adb).list_packages("dev", filter_type="system")
+
+    assert [p.display_name for p in packages] == ["Settings"]
+    assert packages[0].icon_id == ICON_A
+
+
 # --- Wire protocol ---
 
 
@@ -380,10 +405,23 @@ def test_error_reply_keeps_the_connection_usable(serve: Any) -> None:
         lambda r: _frame(1, b"not json"),
         lambda r: _frame(1, b"[]"),
         lambda r: _frame(7, b"{}"),
+        lambda r: struct.pack(">IB", 0, 1),
+        lambda r: struct.pack(">IB", 1, 1) + b"{",
         lambda r: struct.pack(">IB", 0xFFFFFFFF, 1),
         lambda r: _frame(2, b"\xff"),
     ],
-    ids=["closed", "cut off", "wrong id", "bad json", "not object", "type", "too big", "bad icon"],
+    ids=[
+        "closed",
+        "cut off",
+        "wrong id",
+        "bad json",
+        "not object",
+        "type",
+        "zero length",
+        "short json",
+        "too big",
+        "bad icon",
+    ],
 )
 def test_broken_replies_raise_bridge_error(
     serve: Any, reply: Callable[[dict[str, Any]], bytes]

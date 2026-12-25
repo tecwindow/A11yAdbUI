@@ -89,6 +89,7 @@ class PackageManager:
                     disabled_packages.add(line[len("package:") :].strip())
 
         packages: list[PackageInfo] = []
+        bridge_enabled = False
         for line in res_f.stdout.splitlines():
             line = line.strip()
             if not line.startswith("package:"):
@@ -112,6 +113,8 @@ class PackageManager:
                 is_system = any(code_path.startswith(prefix) for prefix in SYSTEM_PATH_PREFIXES)
 
             is_enabled = package_name not in disabled_packages
+            if package_name == BRIDGE_PACKAGE and is_enabled:
+                bridge_enabled = True
 
             # Apply filter
             if filter_type == "user" and is_system:
@@ -128,18 +131,18 @@ class PackageManager:
                 )
             )
 
-        packages = self._add_bridge_metadata(serial, packages)
+        packages = self._add_bridge_metadata(serial, packages, bridge_enabled=bridge_enabled)
         packages.sort(key=lambda p: (p.display_name.casefold(), p.package_name))
         logger.info(
             "Found %d packages on device %s (filter: %s)", len(packages), serial, filter_type
         )
         return packages
 
-    def _add_bridge_metadata(self, serial: str, packages: list[PackageInfo]) -> list[PackageInfo]:
+    def _add_bridge_metadata(
+        self, serial: str, packages: list[PackageInfo], *, bridge_enabled: bool = False
+    ) -> list[PackageInfo]:
         """Add real names, versions and icon IDs if the device has the companion app."""
-        if self.bridge_manager is None or not any(
-            p.package_name == BRIDGE_PACKAGE and p.is_enabled for p in packages
-        ):
+        if self.bridge_manager is None or not bridge_enabled:
             return packages
         apps = {app.package_name: app for app in self.bridge_manager.get_apps(serial)}
         return [

@@ -13,6 +13,8 @@ from a11yadbui.core.models.bridge import BridgeApp
 FRAME_JSON = 0x01
 FRAME_BINARY = 0x02
 MAX_FRAME_SIZE = 10 * 1024 * 1024
+MIN_JSON_FRAME_SIZE = 2
+MIN_BINARY_FRAME_SIZE = 40
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 
@@ -70,8 +72,12 @@ class SocketBridgeConnection(BridgeConnection):
         try:
             self._sock.sendall(struct.pack(">IB", len(body), FRAME_JSON) + body)
             length, frame_type = struct.unpack(">IB", self._read(5))
-            if length > MAX_FRAME_SIZE:
+            if length == 0 or length > MAX_FRAME_SIZE:
                 raise BridgeError(f"The companion app sent a frame of {length} bytes")
+            if frame_type == FRAME_JSON and length < MIN_JSON_FRAME_SIZE:
+                raise BridgeError(f"The companion app sent a short JSON frame ({length} bytes)")
+            if frame_type == FRAME_BINARY and length < MIN_BINARY_FRAME_SIZE:
+                raise BridgeError(f"The companion app sent a short binary frame ({length} bytes)")
             data = self._read(length)
         except OSError as e:
             raise BridgeError(f"Lost the connection to the companion app: {e}") from e
@@ -136,7 +142,11 @@ def _parse_app(raw: Any) -> BridgeApp | None:
         # A label must stay on one line in tables and messages.
         label=" ".join(label.split()),
         version_name=version_name if isinstance(version_name, str) and version_name else None,
-        version_code=version_code if isinstance(version_code, int) else None,
+        version_code=(
+            version_code
+            if isinstance(version_code, int) and not isinstance(version_code, bool)
+            else None
+        ),
         icon_id=icon_id if isinstance(icon_id, str) else None,
     )
 
