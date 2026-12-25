@@ -24,9 +24,9 @@ This release is designed to deliver a modern, comfortable, and seamless desktop 
   - Safe reboot controls (Reboot System, Recovery mode, and Bootloader/Fastboot).
 - **Comprehensive Application Management (Apps)**:
   - Browse and filter installed packages (User apps, System apps, and All apps).
-  - Install APK packages with drag-and-drop support and advanced installation flags (allow downgrade, reinstall keeping data, and grant runtime permissions).
-  - Extract installed APK packages directly to your PC with one click.
-  - Full app lifecycle control: Launch app, Force Stop unresponsive processes, Clear Data, and clean Uninstallation.
+  - Install APK packages with reinstall keeping data (`-r`) and cancellable installation.
+  - Optional bundled companion app (**A11yAdbUI Android Bridge**, shipped as an APK) for real localized app names and icons.
+  - Full app lifecycle control: Launch app, Force Stop unresponsive processes, Clear Data, Enable/Disable, and Uninstall (including stronger non-root system app fallbacks).
 - **ADB Command Console & Shell**:
   - Safe command execution mode with command history navigation using Up and Down arrow keys.
   - Interactive terminal mode for continuous tools requiring live terminal sessions.
@@ -36,11 +36,22 @@ This release is designed to deliver a modern, comfortable, and seamless desktop 
   - Instant filtering by log priority levels (Verbose, Debug, Info, Warning, Error, Fatal).
   - Real-time search, pause/resume streaming, and one-click text file export.
 - **Screen & Media Tools**:
-  - High-resolution screenshot capture with accessible image preview and immediate clipboard copying.
-  - Device screen video recording in MP4 format with a live elapsed counter and safe file extraction.
+  - High-resolution screenshot capture saved as PNG files.
+  - Device screen video recording in MP4 format with a live elapsed counter and safe file transfer.
 - **Integrated In-App Updater**:
   - Optional non-intrusive update check upon program startup (configurable in Settings).
-  - Accessible update dialog displaying release notes, download progress bar, and silent installer launch protected by cryptographic SHA-256 checksum verification.
+  - Accessible update dialog displaying release notes, download progress bar, and visible installer wizard launch protected by cryptographic SHA-256 checksum verification.
 - **Visual & Linguistic Customization**:
   - Native bilingual support for Arabic and English with full RTL and LTR layout switching.
   - Three distinct themes: Dark theme, Light theme, and High Contrast theme tailored for low-vision users.
+
+---
+
+### Planned for the Next Release:
+
+- **APK extraction** directly from connected devices to your computer.
+- **Drag-and-drop APK installation** inside the Apps tab.
+- **Advanced APK install flags** (allow downgrade `-d` and grant runtime permissions `-g`).
+- **Screenshot preview and copy to clipboard** directly inside the Screen tab.
+- **Bundled `platform-tools` (ADB)** per operating system (v1.0.0 requires installing ADB separately — see the User Guide).
+- **Expanded Android Bridge features** (deeper metadata, permissions inspection, and conditional icon caching).

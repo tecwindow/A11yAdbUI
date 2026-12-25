@@ -28,24 +28,37 @@ A11yAdbUI provides a complete toolkit for managing and interacting with Android 
 - **Wireless ADB & QR Code Pairing (Android 11+)**: Pair over Wi-Fi using **QR Code Pairing** with automatic mDNS discovery, enter a 6-digit pairing code manually, or connect via classic TCP/IP.
 - **Device Diagnostics & Safe Reboot**: Inspect device model, Android version, API level, and battery status, and safely reboot to Normal System, Recovery, Bootloader, or Fastboot mode.
 - **Application Management**: Browse and filter installed packages (`All`, `User`, `System`), and display **real localized application names and icons** when the optional companion app is installed.
-- **APK Installation & Extraction**: Install APKs with drag-and-drop, advanced flags (allow downgrade, reinstall keeping data, grant runtime permissions), **cancellable installation (`Cancel Installation`)**, and one-click APK extraction to your computer.
+- **APK Installation**: Install APKs with reinstall keeping data (`-r`) and **cancellable installation (`Cancel Installation`)**.
 - **Full App Lifecycle Control**: Launch, force stop, view details, clear data, enable/disable, and uninstall apps—including a **stronger non-root removal fallback (`--user 0` / `pm disable-user`)** for protected system apps inside the uninstall confirmation dialog, plus clear result dialogs with technical details.
 - **ADB Command Console & Interactive Shell**: Run ADB commands safely with persistent command history navigation (Up/Down arrows), an optional advanced/interactive shell mode, and screen-reader-friendly output copying.
 - **Live Logcat Viewer**: High-performance circular buffer preventing UI freezes during heavy log streams, with priority level filtering, tag/PID/text search, pause/resume, and `.txt` export.
-- **Screen & Media Tools**: Capture full-resolution screenshots with preview and clipboard copy, and record device screens as MP4 videos with a live timer (defaulting to the `Movies` folder on macOS and `Videos` on Windows/Linux).
-- **Smart ADB Resolution & Shutdown Policy**: Automatically detects bundled ADB, system `PATH`, or a custom executable path, with a **configurable ADB server exit policy** (`Automatic (only if started by A11yAdbUI)`, `Always`, or `Never`).
+- **Screen & Media Tools**: Capture full-resolution screenshots (saved as PNG) and record device screens as MP4 videos with a live timer (defaulting to the `Movies` folder on macOS and `Videos` on Windows/Linux).
+- **Smart ADB Resolution & Shutdown Policy**: Automatically detects system `PATH`, an optional local `platform-tools` folder next to the app, or a custom executable path, with a **configurable ADB server exit policy** (`Automatic (only if started by A11yAdbUI)`, `Always`, or `Never`).
 - **Keyboard-First & Screen-Reader Ready**: Logical focus order, descriptive accessible labels, and full `Alt+letter` mnemonic support across platforms (including macOS).
 - **Bilingual & Themeable**: Full native English and Arabic UI with automatic LTR/RTL layout switching, plus Dark, Light, and High Contrast themes.
-- **Built-In Updater**: Non-intrusive update checks with SHA-256 verification and native package support (`.exe` on Windows, `.deb` on Linux, `.dmg` on macOS, plus portable archives).
+- **Built-In Updater**: Non-intrusive update checks with SHA-256 verification and native package support (`.exe` on Windows with visible installer wizard, `.deb` on Linux, `.dmg` on macOS, plus portable archives).
+
+### Planned for Next Release (Roadmap)
+
+The following features are **not yet included in v1.0.0** and are targeted for upcoming releases:
+
+- **APK Extraction**: Pull installed APK packages directly to your computer.
+- **Drag-and-Drop APK Installation**: Drag `.apk` files directly onto the Apps tab to install them.
+- **Advanced APK Install Flags**: Optional flags such as allow downgrade (`-d`) and automatically grant runtime permissions (`-g`).
+- **Screenshot Preview & Clipboard Copy**: Visual preview and one-click clipboard copy directly inside the Screen tab.
+- **Per-Platform Bundled ADB (`platform-tools`)**: Ship ADB directly inside each OS release package (v1.0.0 requires installing ADB separately — see [Installing ADB](#installing-adb) below).
+- **Expanded Android Bridge Capabilities**: Deeper integration with companion app endpoints (such as detailed app metadata, permissions inspection, and conditional icon caching).
 
 ---
 
 ## Companion Android App (A11yAdbUI Android Bridge) — Optional
 
-A11yAdbUI includes an optional, lightweight, open-source companion app—**A11yAdbUI Android Bridge**—which you can install on your Android device in one click from the Devices tab or via the automatic prompt when connecting a device.
+A11yAdbUI bundles an optional, lightweight, open-source companion app—**A11yAdbUI Android Bridge**—as an APK inside the desktop package (`resources/android-bridge/a11yadbui-bridge.apk`), which you can install on your Android device in one click from the Devices tab or via the automatic prompt when connecting a device.
 
 > **Important: Installing the companion app is completely optional.**
-> All core A11yAdbUI functionality works directly over standard ADB without installing anything on your phone. If you choose not to install it, device management, APK install/uninstall/extract, Shell, Logcat, and Screen tools continue to work normally, with packages shown by their package ID (such as `com.whatsapp`).
+> All core A11yAdbUI functionality works directly over standard ADB without installing anything on your phone. If you choose not to install it, device management, APK install/uninstall, Shell, Logcat, and Screen tools continue to work normally, with packages shown by their package ID (such as `com.whatsapp`).
+>
+> The companion bridge will continue to be bundled as an APK with future releases, with its capabilities expanded incrementally (such as richer app metadata and permissions inspection).
 
 ### Benefits of Installing the Companion App
 - **Real Human-Readable App Names**: Displays actual app labels in your device's active language (e.g. **WhatsApp** instead of `com.whatsapp`), making searching and sorting much faster and dramatically improving the experience for **screen reader users**.
@@ -53,6 +66,46 @@ A11yAdbUI includes an optional, lightweight, open-source companion app—**A11yA
 - **Richer Version Metadata**: Supplies accurate `Version Name` and `Version Code` details alongside installed package records.
 - **Local-Only Security & Privacy**: Communicates strictly over ADB socket forwarding (`adb forward` to `localabstract:a11yadbui_bridge`). It requests **no `INTERNET` permission** and opens no external network ports.
 - **Full User Control**: Install or update it anytime using the **Install Companion App** button in the Devices tab, or disable the connection prompt in Settings.
+
+---
+
+## Installing ADB {#installing-adb}
+
+> **Note for v1.0.0:** Android Debug Bridge (`ADB` / `platform-tools`) is **not bundled** inside the v1.0.0 release packages. Please install the latest version for your operating system below. Bundling platform-specific `platform-tools` directly inside A11yAdbUI is planned for a future release.
+
+### Windows
+- **Using WinGet (recommended)**:
+  ```powershell
+  winget install --id Google.PlatformTools -e
+  ```
+- **Or download directly from Google**: Download the latest `platform-tools` ZIP from [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools), extract it (for example to `C:\platform-tools` or into a `platform-tools` folder next to `A11yAdbUI.exe`), and either add it to `PATH` or select `adb.exe` in **Settings → ADB Path**.
+
+### macOS
+- **Using Homebrew (recommended)**:
+  ```bash
+  brew install --cask android-platform-tools
+  ```
+- **Or download directly from Google**: Download the latest macOS ZIP from [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools), extract it, add the folder to `PATH` (or select `adb` in **Settings → ADB Path**).
+
+### Linux
+- **Ubuntu / Debian / Linux Mint**:
+  ```bash
+  sudo apt update && sudo apt install adb android-sdk-platform-tools-common
+  ```
+- **Fedora / RHEL**:
+  ```bash
+  sudo dnf install android-tools
+  ```
+- **Arch Linux / Manjaro**:
+  ```bash
+  sudo pacman -S android-tools
+  ```
+- **For the latest upstream Google release**: Download the latest Linux ZIP from [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools), extract it, add it to `PATH` (or select `adb` in **Settings → ADB Path**), and make sure your user is in the `plugdev` group (`sudo usermod -aG plugdev $USER`) with udev rules installed if a device appears as `unauthorized` / `no permissions`.
+
+Verify your installation on any platform with:
+```bash
+adb version
+```
 
 ---
 
@@ -113,7 +166,7 @@ Download the latest release for your operating system from GitHub Releases:
 - **Operating System**: Windows 10/11 (64-bit), a modern Linux distribution (Ubuntu, Debian, Fedora, Arch Linux, etc.), or macOS 12+.
 - **Python**: [Python 3.11](https://www.python.org/downloads/) or newer.
 - **Git**: For cloning the repository.
-- **ADB**: Android Debug Bridge (bundled in release builds, or install via your package manager such as `sudo apt install adb` or `brew install android-platform-tools`).
+- **ADB**: Latest Android Debug Bridge installed separately (see [Installing ADB](#installing-adb); bundling per-platform `platform-tools` is planned for a future release).
 
 ### Setup & Commands
 
