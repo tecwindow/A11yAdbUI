@@ -17,6 +17,7 @@ from a11yadbui.core.events.event import (
     DeviceDisconnectedEvent,
     DeviceListChangedEvent,
     DeviceStateChangedEvent,
+    Event,
 )
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.interfaces.adb import AdbClient
@@ -68,6 +69,9 @@ class DeviceManager:
         # Device discovery runs from the background DeviceMonitor as well as from
         # user-triggered operations; serialize all device-state mutations.
         self._lock = threading.RLock()
+        # Serializes device discovery so that two refreshes never race on `adb devices`,
+        # without making state readers wait behind the ADB call (see refresh_devices).
+        self._discovery_lock = threading.Lock()
 
     def get_devices(self) -> list[Device]:
         """Return the current list of known devices."""
@@ -99,13 +103,31 @@ class DeviceManager:
             self.event_bus.publish(CurrentDeviceChangedEvent(device=matching))
 
     def refresh_devices(self) -> list[Device]:
-        """Query ADB for connected devices, reconcile changes, and publish lifecycle events."""
-        with self._lock:
-            return self._refresh_devices_locked()
+        """Query ADB for connected devices, reconcile changes, and publish lifecycle events.
 
-    def _refresh_devices_locked(self) -> list[Device]:
-        discovered = self.adb_client.get_devices()
+        The ADB query runs *outside* ``self._lock``: it can take seconds (the first call
+        also starts the ADB server) and the UI thread takes the same lock whenever the
+        user selects a device, so holding it across the query froze the device table.
+        Events are published after the lock is released and the new state is committed,
+        so every handler sees the state the event describes and no handler runs while
+        this manager is locked.
+        """
+        with self._discovery_lock:
+            discovered = self.adb_client.get_devices()
+            with self._lock:
+                events = self._reconcile_locked(discovered)
 
+        for event in events:
+            self.event_bus.publish(event)
+        return discovered
+
+    def _reconcile_locked(self, discovered: list[Device]) -> list[Event]:
+        """Commit the discovered device list and return the events it implies.
+
+        Caller must hold ``self._lock``. The events are returned rather than published so
+        the caller can publish them once the lock is released and the state is committed.
+        """
+        events: list[Event] = []
         prev_by_serial = {d.serial: d for d in self.state.devices}
         new_by_serial = {d.serial: d for d in discovered}
 
@@ -113,7 +135,7 @@ class DeviceManager:
         for serial in prev_by_serial:
             if serial not in new_by_serial:
                 logger.info("Device disconnected: serial=%s", serial)
-                self.event_bus.publish(DeviceDisconnectedEvent(serial=serial))
+                events.append(DeviceDisconnectedEvent(serial=serial))
 
         # 2. Detect newly connected devices
         for serial, device in new_by_serial.items():
@@ -130,7 +152,7 @@ class DeviceManager:
                     conn_label,
                     device.model,
                 )
-                self.event_bus.publish(DeviceConnectedEvent(device=device))
+                events.append(DeviceConnectedEvent(device=device))
 
         # 3. Detect state changes for existing devices
         for serial, device in new_by_serial.items():
@@ -143,7 +165,7 @@ class DeviceManager:
                         prev_device.state.value,
                         device.state.value,
                     )
-                    self.event_bus.publish(
+                    events.append(
                         DeviceStateChangedEvent(
                             device=device,
                             previous_state=prev_device.state,
@@ -160,7 +182,7 @@ class DeviceManager:
                 len(discovered),
                 sum(1 for d in discovered if d.state == DeviceState.CONNECTED),
             )
-            self.event_bus.publish(DeviceListChangedEvent(devices=discovered))
+            events.append(DeviceListChangedEvent(devices=discovered))
 
         # 5. Reconcile current device
         if self.state.current_device is not None:
@@ -170,12 +192,12 @@ class DeviceManager:
                 updated_current = new_by_serial[current_serial]
                 if self.state.current_device != updated_current:
                     self.state.current_device = updated_current
-                    self.event_bus.publish(CurrentDeviceChangedEvent(device=updated_current))
+                    events.append(CurrentDeviceChangedEvent(device=updated_current))
             else:
                 # Current device disappeared!
                 logger.info("Current active device disappeared: %s", current_serial)
                 self.state.current_device = None
-                self.event_bus.publish(CurrentDeviceChangedEvent(device=None))
+                events.append(CurrentDeviceChangedEvent(device=None))
         else:
             # Auto-select the first connected device if none selected
             first_connected = next(
@@ -184,13 +206,13 @@ class DeviceManager:
             if first_connected is not None:
                 logger.info("Auto-selected first connected device: %s", first_connected.serial)
                 self.state.current_device = first_connected
-                self.event_bus.publish(CurrentDeviceChangedEvent(device=first_connected))
+                events.append(CurrentDeviceChangedEvent(device=first_connected))
             elif discovered:
                 # Fallback to first device in list even if unauthorized/offline
                 self.state.current_device = discovered[0]
-                self.event_bus.publish(CurrentDeviceChangedEvent(device=discovered[0]))
+                events.append(CurrentDeviceChangedEvent(device=discovered[0]))
 
-        return discovered
+        return events
 
     def reboot_device(self, serial: str, mode: RebootMode = RebootMode.SYSTEM) -> OperationResult:
         """Reboot an Android device into the specified mode."""
