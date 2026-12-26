@@ -52,8 +52,9 @@ class ProcessRunner(Protocol):
         timeout: float | None = None,
         cancellation_token: CancellationToken | None = None,
         binary: bool = False,
+        max_output_bytes: int | None = None,
     ) -> ProcessResult:
-        """Execute a process and return its result."""
+        """Execute a process and return its result, keeping at most ``max_output_bytes``."""
         ...
 
     def stream(
@@ -81,6 +82,7 @@ class AdbTransport(Protocol):
         timeout: float | None = None,
         cancellation_token: CancellationToken | None = None,
         binary: bool = False,
+        max_output_bytes: int | None = None,
     ) -> AdbResult:
         """Execute a structured ADB command across the transport."""
         ...
@@ -117,6 +119,7 @@ class AdbClient(Protocol):
         timeout: float | None = None,
         cancellation_token: CancellationToken | None = None,
         binary: bool = False,
+        max_output_bytes: int | None = None,
     ) -> AdbResult:
         """Execute an ADB command against the target device."""
         ...

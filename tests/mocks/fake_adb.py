@@ -43,6 +43,7 @@ class FakeProcessRunner(ProcessRunner):
         timeout: float | None = None,
         cancellation_token: CancellationToken | None = None,
         binary: bool = False,
+        max_output_bytes: int | None = None,
     ) -> ProcessResult:
         self.recorded_calls.append(
             {
@@ -52,6 +53,7 @@ class FakeProcessRunner(ProcessRunner):
                 "timeout": timeout,
                 "cancellation_token": cancellation_token,
                 "binary": binary,
+                "max_output_bytes": max_output_bytes,
             }
         )
         return ProcessResult(
@@ -99,6 +101,7 @@ class FakeAdbTransport(AdbTransport):
         )
         self.stream_lines = stream_lines or []
         self.executed_commands: list[tuple[AdbCommand, str | None]] = []
+        self.execute_kwargs: list[dict[str, Any]] = []
 
     def execute(
         self,
@@ -107,8 +110,10 @@ class FakeAdbTransport(AdbTransport):
         timeout: float | None = None,
         cancellation_token: CancellationToken | None = None,
         binary: bool = False,
+        max_output_bytes: int | None = None,
     ) -> AdbResult:
         self.executed_commands.append((command, target_device))
+        self.execute_kwargs.append({"timeout": timeout, "max_output_bytes": max_output_bytes})
         return self.default_result
 
     def stream(
@@ -160,6 +165,7 @@ class FakeAdbClient(AdbClient):
             installed_path="/fake/path/adb",
         )
         self.executed_commands: list[AdbCommand] = []
+        self.execute_kwargs: list[dict[str, Any]] = []
         self.kill_server_calls: int = 0
 
     def get_version(self) -> AdbVersion:
@@ -175,8 +181,10 @@ class FakeAdbClient(AdbClient):
         timeout: float | None = None,
         cancellation_token: CancellationToken | None = None,
         binary: bool = False,
+        max_output_bytes: int | None = None,
     ) -> AdbResult:
         self.executed_commands.append(command)
+        self.execute_kwargs.append({"timeout": timeout, "max_output_bytes": max_output_bytes})
         # Check custom response mappings by command string or argument substring
         cmd_str = f"{command.command} {' '.join(command.arguments)}"
         for key, res in self.responses.items():

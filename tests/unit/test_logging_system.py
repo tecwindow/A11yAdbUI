@@ -47,6 +47,7 @@ class DummyAdbClient(AdbClient):
         timeout: float | None = None,
         cancellation_token: CancellationToken | None = None,
         binary: bool = False,
+        max_output_bytes: int | None = None,
     ) -> AdbResult:
         self.commands.append(command)
         if command.command == "connect":

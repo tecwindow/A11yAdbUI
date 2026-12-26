@@ -43,6 +43,12 @@ def is_adb_server_running(
         return False
 
 
+# Device discovery runs on the monitor thread every couple of seconds and the UI waits
+# behind it, so it must never hang: the first call also starts the ADB server, which can
+# take a few seconds, hence a generous but finite bound.
+DEVICE_QUERY_TIMEOUT = 20.0
+
+
 class StandardAdbClient(AdbClient):
     """Executes higher-level ADB queries and parses device and version outputs."""
 
@@ -56,6 +62,7 @@ class StandardAdbClient(AdbClient):
         timeout: float | None = None,
         cancellation_token: CancellationToken | None = None,
         binary: bool = False,
+        max_output_bytes: int | None = None,
     ) -> AdbResult:
         """Execute a raw ADB command through transport."""
         return self.transport.execute(
@@ -64,6 +71,7 @@ class StandardAdbClient(AdbClient):
             timeout=timeout,
             cancellation_token=cancellation_token,
             binary=binary,
+            max_output_bytes=max_output_bytes,
         )
 
     def stream_command(
@@ -114,7 +122,10 @@ class StandardAdbClient(AdbClient):
     def get_devices(self) -> list[Device]:
         """Query 'adb devices -l' and parse into structured Device domain models."""
         logger.debug("AdbClient querying 'adb devices -l'")
-        result = self.transport.execute(AdbCommand(command="devices", arguments=["-l"]))
+        result = self.transport.execute(
+            AdbCommand(command="devices", arguments=["-l"]),
+            timeout=DEVICE_QUERY_TIMEOUT,
+        )
         if not result.success:
             logger.warning(
                 "AdbClient 'adb devices -l' query failed: %s",
