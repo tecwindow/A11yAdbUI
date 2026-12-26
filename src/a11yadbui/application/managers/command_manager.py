@@ -33,6 +33,15 @@ GLOBAL_ADB_COMMANDS = {
 
 SHELL_METACHAR_PATTERN = re.compile(r"[|;&><`$]")
 
+# Console commands run with explicit bounds. Without them a typed `adb shell` (an
+# interactive session), `wait-for-device` or `logcat` would never return, and a command
+# such as `shell cat /dev/urandom` would grow in memory until the application died.
+CONSOLE_COMMAND_TIMEOUT = 120.0
+"""Seconds a single console command may run before it is stopped."""
+
+CONSOLE_MAX_OUTPUT_CHARS = 2 * 1024 * 1024
+"""Characters of console output kept before the command is stopped as truncated."""
+
 
 class CommandManager:
     """Coordinates execution of raw ADB commands and Android device shell commands."""
@@ -187,7 +196,9 @@ class CommandManager:
         res = self.adb_client.execute_command(
             adb_cmd,
             target_device=target_device,
+            timeout=CONSOLE_COMMAND_TIMEOUT,
             cancellation_token=cancellation_token,
+            max_output_bytes=CONSOLE_MAX_OUTPUT_CHARS,
         )
 
         elapsed = time.time() - start_time
@@ -297,7 +308,9 @@ class CommandManager:
         res = self.adb_client.execute_command(
             cmd,
             target_device=target_serial,
+            timeout=CONSOLE_COMMAND_TIMEOUT,
             cancellation_token=cancellation_token,
+            max_output_bytes=CONSOLE_MAX_OUTPUT_CHARS,
         )
 
         elapsed = time.time() - start_time

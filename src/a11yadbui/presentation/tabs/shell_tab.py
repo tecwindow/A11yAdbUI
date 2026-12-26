@@ -39,6 +39,11 @@ from a11yadbui.presentation.accessibility import announce, apply_accessible_desc
 from a11yadbui.presentation.helpers.subscriptions import EventSubscriptions
 from a11yadbui.presentation.widgets import AccessibleTextEdit, AccessibleTextEditReadOnly
 
+# The console keeps a bounded scrollback. A command such as `shell dumpsys` prints tens
+# of megabytes, and laying all of it out freezes the window and floods screen readers
+# with text-change events.
+MAX_OUTPUT_BLOCKS = 5000
+
 
 class ShellSignalBridge(QObject):
     """Bridges background thread events safely to the Qt main thread."""
@@ -225,6 +230,7 @@ class ShellTab(QWidget):
         layout.addWidget(output_label)
 
         self.output_edit = AccessibleTextEditReadOnly(self)
+        self.output_edit.setMaximumBlockCount(MAX_OUTPUT_BLOCKS)
         self.output_edit.set_accessible_name(_("Command Output Console"))
         layout.addWidget(self.output_edit, stretch=1)
 
