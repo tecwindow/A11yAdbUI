@@ -5,7 +5,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QObject, QPoint, QSize, Qt, Signal
+from PySide6.QtCore import QObject, QPoint, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import (
     QComboBox,
@@ -56,6 +56,10 @@ from a11yadbui.presentation.helpers.background import (
 from a11yadbui.presentation.helpers.message_box import set_message_box_content
 from a11yadbui.presentation.helpers.subscriptions import EventSubscriptions
 from a11yadbui.presentation.widgets.accessible_table import AccessibleTableWidget
+
+# Milliseconds of quiet typing before the filters are re-applied. Long enough to
+# coalesce a burst of keystrokes, short enough to feel immediate.
+FILTER_DEBOUNCE_MS = 200
 
 
 class AppsSignalBridge(QObject):
@@ -116,6 +120,12 @@ class AppsTab(QWidget):
         self._icons: dict[str, QIcon] = {}
         # Raised to stop icon loading that is no longer wanted.
         self._icons_generation: int = 0
+
+        # Coalesces typing in the search box into one filter pass (see _schedule_filter).
+        self._filter_timer = QTimer(self)
+        self._filter_timer.setSingleShot(True)
+        self._filter_timer.setInterval(FILTER_DEBOUNCE_MS)
+        self._filter_timer.timeout.connect(self._apply_filter)
         # Icons were needed while another loading task was still stopping.
         self._icons_pending: bool = False
 
@@ -153,7 +163,7 @@ class AppsTab(QWidget):
         self.search_input = QLineEdit(self)
         self.search_input.setPlaceholderText(_("Filter packages by name or package ID..."))
         self.search_input.setAccessibleName(_("Search applications"))
-        self.search_input.textChanged.connect(self._apply_filter)
+        self.search_input.textChanged.connect(self._schedule_filter)
         filter_layout.addWidget(self.search_input)
 
         type_label = QLabel(_("Show:"), self)
@@ -165,6 +175,7 @@ class AppsTab(QWidget):
         )
         self.type_combo.setAccessibleName(_("Filter application type"))
         self.type_combo.currentIndexChanged.connect(self._apply_filter)
+        # The combo has no typing to coalesce, so it filters at once.
         filter_layout.addWidget(self.type_combo)
 
         self.refresh_btn = QPushButton(_("&Refresh"), self)
@@ -602,7 +613,17 @@ class AppsTab(QWidget):
             self._set_status_message(_("Operation cancelled."), is_alert=True)
         self._run_pending_refresh()
 
+    def _schedule_filter(self) -> None:
+        """Coalesce rapid typing into a single filter pass.
+
+        Filtering rebuilds every row of the table, which is four widget items per
+        package; doing that on every keystroke makes typing lag on devices with many
+        applications and floods screen readers with table-change events.
+        """
+        self._filter_timer.start()
+
     def _apply_filter(self) -> None:
+        self._filter_timer.stop()
         search_query = self.search_input.text().strip().lower()
         filter_index = self.type_combo.currentIndex()  # 0: All, 1: User, 2: System
 

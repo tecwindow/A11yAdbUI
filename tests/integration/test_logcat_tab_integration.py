@@ -4,6 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
+from PySide6.QtCore import QCoreApplication, QDeadlineTimer, QEventLoop
 from PySide6.QtWidgets import QApplication
 
 from a11yadbui.application.managers.device_manager import DeviceManager
@@ -16,8 +17,15 @@ from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.device import Device
 from a11yadbui.core.models.log_entry import LogEntry
 from a11yadbui.core.state.application_state import ApplicationState
-from a11yadbui.presentation.tabs.logcat_tab import LogcatTab
+from a11yadbui.presentation.tabs.logcat_tab import FILTER_DEBOUNCE_MS, LogcatTab
 from tests.mocks.fake_adb import FakeAdbClient
+
+
+def _spin_events(timeout_seconds: float) -> None:
+    """Run the Qt event loop for a while so timer-driven work (the filter debounce) runs."""
+    deadline = QDeadlineTimer(int(timeout_seconds * 1000))
+    while not deadline.hasExpired():
+        QCoreApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents, 10)
 
 
 @pytest.fixture(scope="module")
@@ -141,9 +149,15 @@ def test_logcat_tab_display_and_filtering(qapp: QApplication) -> None:
     assert "Error message 2" in filtered_text
     assert "Info message 1" not in filtered_text
 
-    # Reset level filter and test Tag filter
+    # Reset level filter and test Tag filter. Typing in a text filter is debounced, so
+    # the view must NOT be rewritten on the keystroke itself: rescanning the whole ring
+    # buffer per keystroke is what stalls typing during a busy stream.
     tab.level_combo.setCurrentIndex(0)  # All
     tab.tag_edit.setText("TagA")
+    assert "Error message 2" in tab.log_edit.toPlainText(), (
+        "text filters must wait for the debounce, not refresh per keystroke"
+    )
+    _spin_events(FILTER_DEBOUNCE_MS / 1000 + 0.3)
     tag_filtered = tab.log_edit.toPlainText()
     assert "Info message 1" in tag_filtered
     assert "Error message 2" not in tag_filtered
