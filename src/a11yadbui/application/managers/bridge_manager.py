@@ -18,6 +18,7 @@ from a11yadbui.core.models.bridge import (
     BundledBridge,
 )
 from a11yadbui.core.models.package_info import PackageInfo
+from a11yadbui.localization import _
 
 logger = logging.getLogger(__name__)
 
@@ -45,6 +46,7 @@ class BridgeManager:
         self.connector = connector
         self.icon_cache = icon_cache
         self.bundled = bundled
+        self._last_error: str | None = None
 
     def get_state(self, serial: str) -> BridgeState:
         """Report whether the companion app is installed and up to date."""
@@ -84,19 +86,46 @@ class BridgeManager:
                 return False
             time.sleep(POLL_INTERVAL)
 
+    @property
+    def last_error(self) -> str | None:
+        """Why the last :meth:`get_apps` call could not reach the companion app, if it failed.
+
+        The companion app can fail to start without ADB noticing: `am start-foreground-service`
+        reports success and the service then stops itself, for instance when it cannot bind its
+        local socket. Recording the reason here lets the Apps tab explain the plain package
+        names the user is looking at instead of leaving the failure in the log file.
+        """
+        return self._last_error
+
     def get_apps(self, serial: str) -> list[BridgeApp]:
         """Fetch app names, starting the companion app if needed. Returns [] on failure."""
         try:
-            return self._fetch_apps(serial)
+            apps = self._fetch_apps(serial)
         except BridgeError as e:
             logger.info("Companion app on %s is not answering: %s", serial, e)
+        else:
+            self._last_error = None
+            return apps
+
         if not self._start_service(serial) or not self.wait_until_ready(serial, START_TIMEOUT):
+            logger.warning("Companion app on %s did not start within %ss", serial, START_TIMEOUT)
+            self._last_error = _(
+                "The companion app did not start, so application names and icons are "
+                "unavailable. Open A11yAdbUI Bridge on the device once and allow its "
+                "notification, then refresh."
+            )
             return []
         try:
-            return self._fetch_apps(serial)
+            apps = self._fetch_apps(serial)
         except BridgeError as e:
             logger.warning("Could not read apps from the companion app on %s: %s", serial, e)
+            self._last_error = _(
+                "The companion app stopped answering, so application names and icons are "
+                "unavailable. Details: {error}"
+            ).format(error=e)
             return []
+        self._last_error = None
+        return apps
 
     def load_icons(
         self,

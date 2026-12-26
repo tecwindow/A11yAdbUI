@@ -531,6 +531,7 @@ class AppsTab(QWidget):
             self._packages_serial = list_serial or active_serial
             self._apply_filter()
             self._load_icons()
+            self._report_bridge_failure()
         elif isinstance(result, OperationResult):
             if not result.success:
                 err_msg = result.error_message or _("Unknown error")
@@ -644,6 +645,18 @@ class AppsTab(QWidget):
 
         self._displayed_packages = filtered
         self._populate_table(filtered)
+
+    def _report_bridge_failure(self) -> None:
+        """Explain plain package names when the companion app failed to answer.
+
+        Without this the list silently falls back to package ids: the user sees
+        "com.example.app" instead of the real name and is given no reason and no way to
+        fix it, because the failure only ever reached the log file.
+        """
+        bridge = self.package_manager.bridge_manager if self.package_manager else None
+        reason = bridge.last_error if bridge is not None else None
+        if reason:
+            self._set_status_message(reason, is_alert=True)
 
     def _populate_table(self, packages: list[PackageInfo]) -> None:
         self.table.blockSignals(True)

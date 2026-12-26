@@ -17,6 +17,12 @@ MIN_JSON_FRAME_SIZE = 2
 MIN_BINARY_FRAME_SIZE = 40
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
+# The companion app answers a request with TIMEOUT after 30 seconds of its own. Waiting
+# strictly longer keeps that error reaching us as a reply: if both sides expired at once
+# the late answer would arrive after the next request had been sent, and the mismatched
+# request_id would look like a corrupted stream and drop an otherwise healthy connection.
+DEFAULT_REQUEST_TIMEOUT = 45.0
+
 
 class SocketBridgeConnection(BridgeConnection):
     """Sends one request at a time over an ADB-forwarded socket."""
@@ -116,7 +122,7 @@ class SocketBridgeConnection(BridgeConnection):
 class SocketBridgeConnector(BridgeConnector):
     """Connects to the companion app through a port opened by ``adb forward``."""
 
-    def __init__(self, timeout: float = 30.0) -> None:
+    def __init__(self, timeout: float = DEFAULT_REQUEST_TIMEOUT) -> None:
         self.timeout = timeout
 
     def connect(self, port: int) -> SocketBridgeConnection:
