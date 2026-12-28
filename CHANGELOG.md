@@ -14,6 +14,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Bundled per-platform Android SDK `platform-tools` (`ADB`) inside release packages.
 - Expanded integration with the optional `A11yAdbUI Android Bridge` companion app (app details, permissions inspection, conditional icon caching).
 
+### Fixed
+- Unplugging a device no longer stalls device monitoring (and, behind it, the window) while a Logcat stream is shutting down.
+- The command console now bounds every command it runs: a command that never returns is stopped, and output that never ends is truncated instead of growing in memory until the application dies.
+- A timed-out process no longer waits forever for pipes a detached grandchild may still hold, which previously lost the worker thread running the operation.
+- Typing in the Apps search box and in the Logcat text filters is coalesced, so filtering no longer rebuilds the whole view on every keystroke.
+- Device discovery no longer holds the application-state lock across the `adb devices` query, and its lifecycle events are published after the new state is committed, so every handler sees the state the event describes.
+- Device discovery is now bounded in time, so an unresponsive ADB server cannot freeze the device list indefinitely.
+- Stopping a screen recording is bounded during shutdown and no longer falls back to signalling every `screenrecord` process on the device.
+- The companion-app request timeout now outlasts the device's own, so a late answer can no longer be mistaken for a corrupted stream and drop a healthy connection.
+- The Apps tab now explains why application names and icons are missing when the companion app fails to start, instead of silently showing raw package ids.
+- The command console's scrollback is capped, so a command with very large output no longer freezes the window and floods screen readers.
+
 ## [1.0.0] - 2026-12-14
 
 ### Added

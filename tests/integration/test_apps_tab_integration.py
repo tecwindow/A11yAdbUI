@@ -17,7 +17,7 @@ from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.interfaces.adb import AdbResult
 from a11yadbui.core.models.device import Device
 from a11yadbui.core.state.application_state import ApplicationState
-from a11yadbui.presentation.tabs.apps_tab import AppsTab
+from a11yadbui.presentation.tabs.apps_tab import FILTER_DEBOUNCE_MS, AppsTab
 from tests.mocks.fake_adb import FakeAdbClient
 
 
@@ -111,19 +111,23 @@ def test_apps_tab_device_connected_and_table_population(qapp: QApplication) -> N
     assert tab.table.rowCount() == 3
     assert "Showing 3 of 3 applications" in tab.status_label.text()
 
-    # Test search filter
+    # Test search filter. Typing is debounced, so the table must NOT be rebuilt on the
+    # keystroke itself: that is what keeps typing responsive on devices with many apps.
     tab.search_input.setText("calculator")
     _spin_events(0.05)
+    assert tab.table.rowCount() == 3, "filtering must wait for the debounce, not run per keystroke"
+    _spin_events(FILTER_DEBOUNCE_MS / 1000 + 0.3)
     item = tab.table.item(0, 0)
     assert item is not None
     assert item.text() == "com.example.calculator"
 
     # Clear search filter
     tab.search_input.setText("")
-    _spin_events(0.05)
+    _spin_events(FILTER_DEBOUNCE_MS / 1000 + 0.3)
     assert tab.table.rowCount() == 3
 
-    # Test type filter (index 1 is User Applications)
+    # Test type filter (index 1 is User Applications). The combo has no typing to
+    # coalesce, so it still filters immediately.
     tab.type_combo.setCurrentIndex(1)
     _spin_events(0.05)
     assert tab.table.rowCount() == 2

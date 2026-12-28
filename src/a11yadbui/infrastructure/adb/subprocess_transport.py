@@ -26,6 +26,7 @@ class SubprocessAdbTransport(AdbTransport):
         timeout: float | None = None,
         cancellation_token: CancellationToken | None = None,
         binary: bool = False,
+        max_output_bytes: int | None = None,
     ) -> AdbResult:
         """Translate structured command into adb arguments and execute."""
         adb_path = self.adb_resolver.resolve_adb_path()
@@ -61,6 +62,7 @@ class SubprocessAdbTransport(AdbTransport):
             timeout=timeout,
             cancellation_token=cancellation_token,
             binary=binary,
+            max_output_bytes=max_output_bytes,
         )
 
         logger.debug(

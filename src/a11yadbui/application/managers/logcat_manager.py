@@ -179,13 +179,16 @@ class LogcatManager:
                 ),
             )
 
+        # Stop a stream from another device first. This must happen outside the lock:
+        # the worker's own teardown takes the same lock, so joining while holding it
+        # would block both sides until the join timed out.
         with self._lock:
-            if self.is_streaming:
-                if self._current_serial == serial:
-                    return OperationResult(success=True, data=self._active_operation_id)
-                # Stop streaming from previous device first
-                self.stop_logcat()
+            if self.is_streaming and self._current_serial == serial:
+                return OperationResult(success=True, data=self._active_operation_id)
+            previous_worker = self._detach_active_stream_locked()
+        self._join_worker(previous_worker)
 
+        with self._lock:
             op = self.operation_manager.create_operation(
                 type="logcat_stream",
                 cancellable=True,
@@ -248,30 +251,41 @@ class LogcatManager:
         worker.run_async()
         return OperationResult(success=True, data=op.id)
 
+    def _detach_active_stream_locked(self) -> OperationWorker | None:
+        """Cancel the active stream and clear its state. Caller must hold ``self._lock``.
+
+        Returns the worker to join, which the caller must do *after* releasing the lock.
+        """
+        op_id = self._active_operation_id
+        worker = self._active_worker
+        if op_id:
+            self.operation_manager.request_cancellation(op_id)
+        self._active_operation_id = None
+        self._active_worker = None
+        self._current_serial = None
+        return worker
+
+    @staticmethod
+    def _join_worker(worker: OperationWorker | None, timeout: float = 2.0) -> None:
+        """Wait for a detached streaming worker. Never call while holding ``self._lock``."""
+        if worker is None or timeout <= 0:
+            return
+        try:
+            worker.join(timeout=timeout)
+        except Exception:
+            pass
+
     def stop_logcat(self, serial: str | None = None, timeout: float = 2.0) -> OperationResult:
         """Stop active logcat streaming by cancelling its operation and joining worker."""
         logger.info(
             "Logcat streaming stop requested (serial=%s, current=%s)", serial, self._current_serial
         )
-        worker_to_join: OperationWorker | None = None
         with self._lock:
             if serial and self._current_serial != serial:
                 return OperationResult(success=True)
+            worker_to_join = self._detach_active_stream_locked()
 
-            op_id = self._active_operation_id
-            worker_to_join = self._active_worker
-            if op_id:
-                self.operation_manager.request_cancellation(op_id)
-            self._active_operation_id = None
-            self._active_worker = None
-            self._current_serial = None
-
-        if worker_to_join is not None:
-            try:
-                worker_to_join.join(timeout=timeout)
-            except Exception:
-                pass
-
+        self._join_worker(worker_to_join, timeout=timeout)
         return OperationResult(success=True)
 
     def shutdown(self, timeout: float = 2.0) -> None:
@@ -348,7 +362,15 @@ class LogcatManager:
             )
 
     def _on_device_disconnected(self, event: DeviceDisconnectedEvent) -> None:
-        """Handle device disconnect event by stopping any active logcat stream."""
+        """Handle device disconnect event by stopping any active logcat stream.
+
+        Runs on the device monitor thread while DeviceManager holds its own lock, so it
+        must not wait for the streaming worker here: the worker's teardown needs this
+        manager's lock, and waiting would stall device monitoring (and, through
+        DeviceManager's lock, the UI thread) until the join timed out. Cancellation
+        already stops the ADB process; the worker then finishes on its own.
+        """
         with self._lock:
-            if self._current_serial == event.serial:
-                self.stop_logcat(serial=event.serial)
+            if self._current_serial != event.serial:
+                return
+            self._detach_active_stream_locked()

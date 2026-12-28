@@ -6,6 +6,7 @@ import threading
 import time
 from collections import deque
 from collections.abc import Callable, Iterator
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +28,106 @@ def _taskkill_path() -> str:
     """Return the absolute path of taskkill.exe so it cannot be hijacked via CWD/PATH."""
     system_root = os.environ.get("SystemRoot") or os.environ.get("WINDIR") or r"C:\Windows"
     return os.path.join(system_root, "System32", "taskkill.exe")
+
+
+# Characters read at a time while collecting capped output.
+_CAPPED_READ_CHUNK = 65536
+
+# Share of a capped run's budget kept for stderr, so a flood on one pipe cannot
+# crowd out the diagnostics on the other.
+_CAPPED_STDERR_BUDGET = 65536
+
+
+@dataclass
+class _CappedOutput:
+    """Bounded output of a single process run."""
+
+    stdout: str = ""
+    stderr: str = ""
+    truncated: bool = False
+    timed_out: bool = False
+
+
+def _drain_capped(pipe: Any, limit: int, sink: list[str], truncated: threading.Event) -> None:
+    """Read ``pipe`` into ``sink`` until ``limit`` characters, then stop and flag truncation."""
+    total = 0
+    try:
+        while total < limit:
+            chunk = pipe.read(_CAPPED_READ_CHUNK)
+            if not chunk:
+                return
+            if total + len(chunk) > limit:
+                sink.append(chunk[: limit - total])
+                break
+            sink.append(chunk)
+            total += len(chunk)
+    except (OSError, ValueError):
+        # The pipe was closed by cancellation or shutdown while we were reading.
+        return
+    truncated.set()
+
+
+def _collect_capped(
+    process: subprocess.Popen[Any],
+    timeout: float | None,
+    max_output_bytes: int,
+    terminate: Callable[[], None],
+) -> _CappedOutput:
+    """Collect a text process's output without ever buffering more than the cap.
+
+    ``process.communicate()`` keeps every byte the child writes, so a command such as
+    ``adb shell cat /dev/urandom`` would grow until the application runs out of memory.
+    Here both pipes are drained concurrently into bounded buffers, and the process is
+    terminated as soon as either budget is spent or the timeout expires.
+    """
+    stdout_chunks: list[str] = []
+    stderr_chunks: list[str] = []
+    truncated = threading.Event()
+    stderr_limit = min(max_output_bytes, _CAPPED_STDERR_BUDGET)
+
+    readers = [
+        threading.Thread(
+            target=_drain_capped,
+            args=(pipe, limit, sink, truncated),
+            daemon=True,
+            name=f"CappedRead-{process.pid}",
+        )
+        for pipe, limit, sink in (
+            (process.stdout, max_output_bytes, stdout_chunks),
+            (process.stderr, stderr_limit, stderr_chunks),
+        )
+        if pipe is not None
+    ]
+    for reader in readers:
+        reader.start()
+
+    deadline = None if timeout is None else time.monotonic() + timeout
+    timed_out = False
+    for reader in readers:
+        remaining = None if deadline is None else max(0.0, deadline - time.monotonic())
+        reader.join(timeout=remaining)
+        if reader.is_alive():
+            timed_out = True
+            break
+
+    if timed_out or truncated.is_set():
+        # Stop the child before anything else: it is still writing into pipes nobody
+        # reads any more, and a capped run must not keep a runaway process alive.
+        terminate()
+        for reader in readers:
+            reader.join(timeout=1.0)
+
+    try:
+        process.wait(timeout=1.0)
+    except Exception:
+        pass
+
+    return _CappedOutput(
+        stdout="".join(stdout_chunks),
+        stderr="".join(stderr_chunks),
+        truncated=truncated.is_set(),
+        timed_out=timed_out,
+    )
 
 
 class SubprocessProcessRunner(ProcessRunner):
@@ -148,8 +249,14 @@ class SubprocessProcessRunner(ProcessRunner):
         timeout: float | None = None,
         cancellation_token: CancellationToken | None = None,
         binary: bool = False,
+        max_output_bytes: int | None = None,
     ) -> ProcessResult:
-        """Run an external process with argument list safely."""
+        """Run an external process with argument list safely.
+
+        ``max_output_bytes`` bounds how much output is kept in memory (text mode only).
+        Past the cap the process is terminated and ``stderr`` says the output was
+        truncated, so a command that never stops printing cannot exhaust memory.
+        """
         start_time = time.perf_counter()
         sanitized_args = sanitize_adb_args(args)
         if cancellation_token and cancellation_token.is_cancelled:
@@ -234,6 +341,62 @@ class SubprocessProcessRunner(ProcessRunner):
             cancellation_token.add_callback(kill_callback)
 
         try:
+            if max_output_bytes is not None and not binary:
+                collected = _collect_capped(
+                    process,
+                    timeout,
+                    max_output_bytes,
+                    lambda: self._terminate_process(process, close_pipes=False),
+                )
+                duration_ms = (time.perf_counter() - start_time) * 1000
+                if cancellation_token and cancellation_token.is_cancelled:
+                    logger.info(
+                        "Process terminated due to cancellation [PID %s] (duration_ms=%.1f)",
+                        pid,
+                        duration_ms,
+                    )
+                    return ProcessResult(
+                        exit_code=-1,
+                        stdout=collected.stdout,
+                        stderr=(
+                            f"Process terminated due to cancellation. {collected.stderr}".strip()
+                        ),
+                    )
+                notes: list[str] = [collected.stderr.strip()]
+                if collected.truncated:
+                    logger.warning(
+                        "Process output truncated at %d characters [PID %s]",
+                        max_output_bytes,
+                        pid,
+                    )
+                    notes.append(
+                        f"Output exceeded {max_output_bytes} characters and was truncated; "
+                        "the command was stopped."
+                    )
+                if collected.timed_out:
+                    logger.warning(
+                        "Process timed out [PID %s] after %.1fs (duration_ms=%.1f)",
+                        pid,
+                        timeout or 0,
+                        duration_ms,
+                    )
+                    notes.append(f"Process timed out after {timeout} seconds.")
+                exit_code = (
+                    -1
+                    if (collected.timed_out or collected.truncated)
+                    else (process.returncode if process.returncode is not None else -1)
+                )
+                logger.debug(
+                    "Process completed [PID %s] exit_code=%s duration_ms=%.1f (capped)",
+                    pid,
+                    exit_code,
+                    duration_ms,
+                )
+                return ProcessResult(
+                    exit_code=exit_code,
+                    stdout=collected.stdout,
+                    stderr=" ".join(note for note in notes if note),
+                )
             try:
                 raw_stdout, raw_stderr = process.communicate(timeout=timeout)
             except (OSError, ValueError):
@@ -323,7 +486,14 @@ class SubprocessProcessRunner(ProcessRunner):
                 duration_ms,
             )
             self._terminate_process(process, close_pipes=False)
-            t_stdout, t_stderr = process.communicate()
+            # Bounded: communicate() waits for every holder of the pipes to let go, and a
+            # detached grandchild (such as the ADB server on Windows) can inherit them and
+            # outlive the process tree we just killed. Without a timeout this blocks forever
+            # and the worker thread running the operation never finishes.
+            try:
+                t_stdout, t_stderr = process.communicate(timeout=1.0)
+            except Exception:
+                t_stdout, t_stderr = (b"", b"") if binary else ("", "")
             t_stderr_str = (
                 t_stderr.decode("utf-8", errors="replace")
                 if isinstance(t_stderr, bytes)

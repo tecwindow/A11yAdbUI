@@ -33,6 +33,11 @@ PHASE_TRANSFERRING = "transferring"
 PNG_HEADER = b"\x89PNG\r\n\x1a\n"
 
 
+# Stopping a recording happens on the way out of the application, so it must be bounded:
+# an unplugged or wedged device must never keep the process alive after shutdown.
+STOP_RECORDING_TIMEOUT = 5.0
+
+
 class ScreenManager:
     """Coordinates screen operations including screenshot capturing and screen recording."""
 
@@ -370,9 +375,13 @@ class ScreenManager:
         )
 
     def stop_screen_recording(self, serial: str) -> None:
-        """Send SIGINT to our screenrecord process on the device to finish it cleanly."""
-        # 1. Signal only the screenrecord started by this application, identified by
-        #    its unique output path, so recordings started by other tools survive.
+        """Send SIGINT to our screenrecord process on the device to finish it cleanly.
+
+        Only the recording this application started is signalled, identified by its unique
+        output path, so recordings started by other tools keep running. There is
+        deliberately no `pidof screenrecord` fallback: it would signal every screenrecord
+        on the device, which is exactly what this targeting exists to avoid.
+        """
         device_temp = self._active_recordings.get(serial)
         pattern = f"screenrecord.*{device_temp}" if device_temp else "screenrecord"
         cmd_pkill = AdbCommand(
@@ -381,18 +390,23 @@ class ScreenManager:
             arguments=["pkill", "-2", "-f", shlex.quote(pattern)],
             target_device=serial,
         )
-        res = self.adb_client.execute_command(cmd_pkill, target_device=serial)
+        res = self.adb_client.execute_command(
+            cmd_pkill, target_device=serial, timeout=STOP_RECORDING_TIMEOUT
+        )
         if not res.success:
-            # 2. Fallback: kill -2 $(pidof screenrecord)
-            cmd_kill = AdbCommand(
-                command="shell",
-                arguments=["kill", "-2", "$(pidof screenrecord)"],
-                target_device=serial,
+            logger.warning(
+                "Could not signal the screen recording on %s: %s",
+                serial,
+                (res.stderr or res.stdout).strip(),
             )
-            self.adb_client.execute_command(cmd_kill, target_device=serial)
 
     def shutdown(self) -> None:
-        """Gracefully terminate any active screen recording sessions."""
+        """Gracefully terminate any active screen recording sessions.
+
+        Called while the application is closing, before the ADB transport is torn down,
+        so every command it issues is bounded: an unreachable or slow device must not
+        keep the process alive after the window is gone.
+        """
         for serial in list(self._active_recordings.keys()):
             try:
                 self.stop_screen_recording(serial)

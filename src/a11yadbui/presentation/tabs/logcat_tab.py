@@ -32,6 +32,10 @@ from a11yadbui.presentation.accessibility import announce, apply_accessible_desc
 from a11yadbui.presentation.helpers.subscriptions import EventSubscriptions
 from a11yadbui.presentation.widgets import AccessibleTextEditReadOnly
 
+# Milliseconds of quiet typing before the filters are re-applied. Long enough to
+# coalesce a burst of keystrokes, short enough to feel immediate.
+FILTER_DEBOUNCE_MS = 200
+
 
 class LogcatSignalBridge(QObject):
     """Bridges asynchronous LogcatManager callbacks safely to the Qt main thread."""
@@ -79,6 +83,12 @@ class LogcatTab(QWidget):
         self._flush_timer = QTimer(self)
         self._flush_timer.setInterval(250)
         self._flush_timer.timeout.connect(self._flush_incoming_queue)
+
+        # Coalesces typing in the text filters into one refresh (see _schedule_filter).
+        self._filter_timer = QTimer(self)
+        self._filter_timer.setSingleShot(True)
+        self._filter_timer.setInterval(FILTER_DEBOUNCE_MS)
+        self._filter_timer.timeout.connect(self._on_filter_changed)
 
         self._build_ui()
         if self.event_bus is not None:
@@ -158,7 +168,7 @@ class LogcatTab(QWidget):
         tag_label.setBuddy(self.tag_edit)
         self.tag_edit.setAccessibleName(_("Tag filter"))
         self.tag_edit.setPlaceholderText(_("Filter tag..."))
-        self.tag_edit.textChanged.connect(self._on_filter_changed)
+        self.tag_edit.textChanged.connect(self._schedule_filter)
         filter_layout.addWidget(tag_label)
         filter_layout.addWidget(self.tag_edit)
 
@@ -168,7 +178,7 @@ class LogcatTab(QWidget):
         pid_label.setBuddy(self.pid_edit)
         self.pid_edit.setAccessibleName(_("Process ID filter"))
         self.pid_edit.setPlaceholderText(_("Filter PID..."))
-        self.pid_edit.textChanged.connect(self._on_filter_changed)
+        self.pid_edit.textChanged.connect(self._schedule_filter)
         filter_layout.addWidget(pid_label)
         filter_layout.addWidget(self.pid_edit)
 
@@ -178,7 +188,7 @@ class LogcatTab(QWidget):
         search_label.setBuddy(self.search_edit)
         self.search_edit.setAccessibleName(_("Message search filter"))
         self.search_edit.setPlaceholderText(_("Search messages..."))
-        self.search_edit.textChanged.connect(self._on_filter_changed)
+        self.search_edit.textChanged.connect(self._schedule_filter)
         filter_layout.addWidget(search_label)
         filter_layout.addWidget(self.search_edit)
 
@@ -375,8 +385,18 @@ class LogcatTab(QWidget):
             err_msg = res.error.message if res.error else _("Export failed.")
             self._set_status(_("Export error: {error}").format(error=err_msg))
 
+    def _schedule_filter(self) -> None:
+        """Coalesce rapid typing in the text filters into a single refresh.
+
+        Refreshing rescans the whole ring buffer while holding its lock and rewrites the
+        entire document. Doing that per keystroke stalls typing during a busy stream and
+        makes screen readers announce the view over and over.
+        """
+        self._filter_timer.start()
+
     def _on_filter_changed(self) -> None:
         """Filter settings modified: refresh the displayed entries from the buffer."""
+        self._filter_timer.stop()
         self._repopulate_view()
 
     def _get_current_filtered_entries(self) -> list[LogEntry]:

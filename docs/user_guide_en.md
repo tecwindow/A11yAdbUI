@@ -25,7 +25,6 @@ The table of contents at the beginning helps you quickly navigate to any specifi
   - [Browsing and Filtering Installed Apps](#browsing-apps)
   - [Real Application Names and Icons (Companion App)](#companion-app)
   - [Installing APK Packages](#installing-apks)
-  - [Extracting APK Packages to PC](#extracting-apks)
   - [App Lifecycle and Uninstallation](#managing-apps)
 - [Shell and Terminal Tab](#shell-tab)
   - [Safe Command Mode](#normal-command-mode)
@@ -286,6 +285,7 @@ Provides a powerful environment to execute ADB shell commands with accessible ou
 - Commands are parsed into safe arguments without invoking hidden command shells.
 - Use Up and Down arrow keys to cycle through past command history.
 - Read results in a fully accessible text viewer, select and copy text with `Ctrl+C`, or use **Copy All**.
+- Commands run with safety limits: one that produces no result within two minutes is stopped, and output beyond roughly two million characters is truncated with a note. This keeps a command that never finishes, such as a bare `adb shell` or `logcat`, from freezing the window. Use the Logcat tab for continuous log output, and the interactive terminal mode below for a persistent session.
 
 ### Interactive Terminal Mode {#interactive-terminal-mode}
 
