@@ -51,7 +51,7 @@ msgstr "الأجهزة (&D)"
 msgid "&Don't ask again"
 msgstr "عدم السؤال مرة أخرى (&D)"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:320 src/a11yadbui/presentation/tabs/apps_tab.py:1009
+#: src/a11yadbui/presentation/tabs/apps_tab.py:362 src/a11yadbui/presentation/tabs/apps_tab.py:1136
 msgid "&Force Stop"
 msgstr "إيقاف إجباري (&F)"
 
@@ -75,7 +75,7 @@ msgstr "ليس الآن (&N)"
 msgid "&Pair Device"
 msgstr "اقتران الجهاز (&P)"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:192
+#: src/a11yadbui/presentation/tabs/apps_tab.py:194
 msgid "&Refresh"
 msgstr "تحديث (&R)"
 
@@ -107,7 +107,7 @@ msgstr "التقاط لقطة شاشة (&T)"
 msgid "&Test ADB"
 msgstr "اختبار ADB (&T)"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:340 src/a11yadbui/presentation/tabs/apps_tab.py:1029
+#: src/a11yadbui/presentation/tabs/apps_tab.py:382 src/a11yadbui/presentation/tabs/apps_tab.py:1156
 msgid "&Uninstall"
 msgstr "إلغاء التثبيت (&U)"
 
@@ -123,7 +123,7 @@ msgstr "التحديث الآن (&U)"
 msgid "&User Guide (F1)"
 msgstr "دليل الإستخدام (&U) (F1)"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:325 src/a11yadbui/presentation/tabs/apps_tab.py:1013
+#: src/a11yadbui/presentation/tabs/apps_tab.py:367 src/a11yadbui/presentation/tabs/apps_tab.py:1140
 msgid "&View Details"
 msgstr "عرض التفاصيل (&V)"
 
@@ -134,6 +134,14 @@ msgstr "مستجدات البرنامج (&W) (F2)"
 #: src/a11yadbui/presentation/tabs/about_tab.py:257
 msgid "--- ADB Version Output ---"
 msgstr "--- مخرجات إصدار ADB ---"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:250
+msgid "200 MB to 1 GB"
+msgstr "من 200 ميجابايت إلى 1 جيجابايت"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:249
+msgid "50 MB to 200 MB"
+msgstr "من 50 ميجابايت إلى 200 ميجابايت"
 
 #: src/a11yadbui/presentation/tabs/devices_tab.py:286
 msgid "6 digits"
@@ -273,7 +281,11 @@ msgstr "تقرير تثبيت APK"
 msgid "APK Path: {path}"
 msgstr "مسار APK: {path}"
 
-#: src/a11yadbui/application/managers/package_manager.py:612
+#: src/a11yadbui/presentation/tabs/apps_tab.py:268
+msgid "APK Size"
+msgstr "حجم APK"
+
+#: src/a11yadbui/application/managers/package_manager.py:619
 msgid ""
 "APK extracted successfully to:\n"
 "{path}"
@@ -281,11 +293,11 @@ msgstr ""
 "تم استخراج ملف APK بنجاح إلى:\n"
 "{path}"
 
-#: src/a11yadbui/application/managers/package_manager.py:561 src/a11yadbui/application/managers/package_manager.py:602 src/a11yadbui/application/managers/package_manager.py:639 src/a11yadbui/application/managers/package_manager.py:661
+#: src/a11yadbui/application/managers/package_manager.py:568 src/a11yadbui/application/managers/package_manager.py:609 src/a11yadbui/application/managers/package_manager.py:646 src/a11yadbui/application/managers/package_manager.py:668
 msgid "APK extraction was cancelled."
 msgstr "تم إلغاء استخراج ملف APK."
 
-#: src/a11yadbui/application/managers/package_manager.py:355 src/a11yadbui/application/managers/package_manager.py:494 src/a11yadbui/application/managers/package_manager.py:456 src/a11yadbui/presentation/tabs/apps_tab.py:719 src/a11yadbui/presentation/tabs/apps_tab.py:805
+#: src/a11yadbui/application/managers/package_manager.py:362 src/a11yadbui/application/managers/package_manager.py:501 src/a11yadbui/application/managers/package_manager.py:463 src/a11yadbui/presentation/tabs/apps_tab.py:772 src/a11yadbui/presentation/tabs/apps_tab.py:858
 msgid "APK installation was cancelled."
 msgstr "تم إلغاء تثبيت حزمة APK."
 
@@ -305,7 +317,7 @@ msgstr "الجهاز النشط: {model} ({serial})"
 msgid "Active Device: {serial} [{state}]"
 msgstr "الجهاز النشط: {serial} [{state}]"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:517
+#: src/a11yadbui/presentation/tabs/apps_tab.py:570
 msgid "Active Device: {serial}. Ready."
 msgstr "الجهاز النشط: {serial}. جاهز."
 
@@ -317,7 +329,7 @@ msgstr "نمط متقدم (السماح بأوامر الطرفية المركب
 msgid "Advanced Mode"
 msgstr "النمط المتقدم"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:233
+#: src/a11yadbui/presentation/tabs/apps_tab.py:235
 msgid "All"
 msgstr "الكل"
 
@@ -325,7 +337,7 @@ msgstr "الكل"
 msgid "All (Verbose)"
 msgstr "الكل (مفصل)"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:185
+#: src/a11yadbui/presentation/tabs/apps_tab.py:187
 msgid "All Applications"
 msgstr "كافة التطبيقات"
 
@@ -333,11 +345,15 @@ msgstr "كافة التطبيقات"
 msgid "All Files (*)"
 msgstr "كافة الملفات (*)"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:219
+#: src/a11yadbui/presentation/tabs/apps_tab.py:247
+msgid "All Sizes"
+msgstr "جميع الأحجام"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:221
 msgid "All Sources"
 msgstr "جميع المصادر"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:207
+#: src/a11yadbui/presentation/tabs/apps_tab.py:209
 msgid "All Statuses"
 msgstr "جميع الحالات"
 
@@ -353,7 +369,7 @@ msgstr "يوجد اختبار ADB قيد التشغيل بالفعل."
 msgid "Android"
 msgstr "أندرويد"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1151 src/a11yadbui/presentation/tabs/apps_tab.py:1222
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1278 src/a11yadbui/presentation/tabs/apps_tab.py:1349
 msgid "Android Package (*.apk);;All Files (*)"
 msgstr "حزمة أندرويد (*.apk);;كافة الملفات (*)"
 
@@ -373,19 +389,35 @@ msgstr "نمط طرفية أندرويد"
 msgid "Android failed to parse the APK manifest or package structure."
 msgstr "فشل نظام أندرويد في تحليل بيان الحزمة (Manifest) أو هيكلية ملف APK."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1515 src/a11yadbui/presentation/tabs/screen_tab.py:397 src/a11yadbui/presentation/tabs/screen_tab.py:467 src/a11yadbui/presentation/tabs/shell_tab.py:494
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1649 src/a11yadbui/presentation/tabs/screen_tab.py:397 src/a11yadbui/presentation/tabs/screen_tab.py:467 src/a11yadbui/presentation/tabs/shell_tab.py:494
 msgid "Another operation is currently running. Please wait."
 msgstr "هناك عملية أخرى قيد التنفيذ حالياً. يرجى الانتظار."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:267
+msgid "App Data Size"
+msgstr "حجم بيانات التطبيق"
+
+#: src/a11yadbui/presentation/dialogs/app_details_dialog.py:131
+msgid "App Size: {size}"
+msgstr "حجم التطبيق: {size}"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:296
+msgid "App size availability notice"
+msgstr "تنبيه توفر أحجام التطبيقات"
+
+#: src/a11yadbui/core/models/package_info.py:82
+msgid "App: {size}"
+msgstr "التطبيق: {size}"
 
 #: src/a11yadbui/presentation/tabs/about_tab.py:101
 msgid "Application &Metadata:"
 msgstr "البيانات الوصفية للتطبيق (&M):"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:274
+#: src/a11yadbui/presentation/tabs/apps_tab.py:313
 msgid "Application / Package"
 msgstr "التطبيق / الحزمة"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:999
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1126
 msgid "Application Actions"
 msgstr "إجراءات التطبيقات"
 
@@ -413,11 +445,11 @@ msgstr "أقسام التطبيق"
 msgid "Application Theme"
 msgstr "سمة التطبيق"
 
-#: src/a11yadbui/application/managers/package_manager.py:864
+#: src/a11yadbui/application/managers/package_manager.py:871
 msgid "Application data cleared for '{package_name}'."
 msgstr "تم مسح بيانات التطبيق للحزمة '{package_name}'."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1347
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1481
 msgid "Application details are already loading."
 msgstr "يجري تحميل تفاصيل التطبيق بالفعل."
 
@@ -425,15 +457,15 @@ msgstr "يجري تحميل تفاصيل التطبيق بالفعل."
 msgid "Application details for {name}"
 msgstr "تفاصيل التطبيق لـ {name}"
 
-#: src/a11yadbui/presentation/dialogs/app_details_dialog.py:137 src/a11yadbui/presentation/tabs/about_tab.py:268
+#: src/a11yadbui/presentation/dialogs/app_details_dialog.py:145 src/a11yadbui/presentation/tabs/about_tab.py:268
 msgid "Application information copied to clipboard."
 msgstr "تم نسخ معلومات التطبيق إلى الحافظة."
 
-#: src/a11yadbui/application/managers/package_manager.py:365 src/a11yadbui/application/managers/package_manager.py:442
+#: src/a11yadbui/application/managers/package_manager.py:372 src/a11yadbui/application/managers/package_manager.py:449
 msgid "Application installed successfully."
 msgstr "تم تثبيت التطبيق بنجاح."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:164
+#: src/a11yadbui/presentation/tabs/apps_tab.py:166
 msgid "Application list summary"
 msgstr "ملخص قائمة التطبيقات"
 
@@ -441,11 +473,11 @@ msgstr "ملخص قائمة التطبيقات"
 msgid "Application: {name}"
 msgstr "التطبيق: {name}"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:110
+#: src/a11yadbui/presentation/tabs/apps_tab.py:112
 msgid "Applications Tab"
 msgstr "تبويب التطبيقات"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1370
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1504
 msgid ""
 "Are you sure you want to clear all data for '{name}' ({package})?\n"
 "\n"
@@ -459,7 +491,7 @@ msgstr ""
 msgid "Are you sure you want to completely remove A11yAdbUI and all of its components?"
 msgstr "هل أنت متأكد من رغبتك في إزالة A11yAdbUI وكافة مكوناته بالكامل؟"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1456
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1590
 msgid ""
 "Are you sure you want to uninstall {app_type} '{name}' ({package})?\n"
 "\n"
@@ -469,7 +501,7 @@ msgstr ""
 "\n"
 "سيتم حذف التطبيق وبيانات المستخدم المرتبطة به من هذا الجهاز."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:259
+#: src/a11yadbui/presentation/tabs/apps_tab.py:279
 msgid "Ascending"
 msgstr "تصاعدي"
 
@@ -481,7 +513,7 @@ msgstr "تمرير تلقائي للمخرجات"
 msgid "Automatic (only if started by A11yAdbUI)"
 msgstr "تلقائي (فقط إذا بدأه A11yAdbUI)"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:235
+#: src/a11yadbui/presentation/tabs/apps_tab.py:237
 msgid "Background / Services Only"
 msgstr "خدمات الخلفية فقط"
 
@@ -545,11 +577,23 @@ msgstr "إغلاق (&L)"
 msgid "Ca&ncel"
 msgstr "إلغاء (&N)"
 
-#: src/a11yadbui/presentation/dialogs/apk_install_dialog.py:95 src/a11yadbui/presentation/tabs/apps_tab.py:305
+#: src/a11yadbui/presentation/tabs/apps_tab.py:269
+msgid "Cache Size"
+msgstr "حجم الذاكرة المؤقتة"
+
+#: src/a11yadbui/presentation/dialogs/app_details_dialog.py:135
+msgid "Cache Size: {size}"
+msgstr "حجم الذاكرة المؤقتة: {size}"
+
+#: src/a11yadbui/core/models/package_info.py:86
+msgid "Cache: {size}"
+msgstr "المؤقتة: {size}"
+
+#: src/a11yadbui/presentation/dialogs/apk_install_dialog.py:95 src/a11yadbui/presentation/tabs/apps_tab.py:347
 msgid "Cancel APK installation"
 msgstr "إلغاء تثبيت APK"
 
-#: src/a11yadbui/presentation/dialogs/apk_install_dialog.py:94 src/a11yadbui/presentation/tabs/apps_tab.py:304
+#: src/a11yadbui/presentation/dialogs/apk_install_dialog.py:94 src/a11yadbui/presentation/tabs/apps_tab.py:346
 msgid "Cancel Installati&on"
 msgstr "إلغاء التثبيت (&O)"
 
@@ -581,7 +625,7 @@ msgstr "إلغاء تنزيل التحديث"
 msgid "Cancelled"
 msgstr "تم الإلغاء"
 
-#: src/a11yadbui/presentation/dialogs/apk_install_dialog.py:161 src/a11yadbui/presentation/tabs/apps_tab.py:434
+#: src/a11yadbui/presentation/dialogs/apk_install_dialog.py:161 src/a11yadbui/presentation/tabs/apps_tab.py:485
 msgid "Cancelling installation..."
 msgstr "جارٍ إلغاء التثبيت..."
 
@@ -593,11 +637,11 @@ msgstr "لا يمكن تنفيذ أمر طرفية أندرويد: لا يوجد
 msgid "Cannot export logs: manager not initialized."
 msgstr "لا يمكن تصدير السجلات: المدير غير مهيأ."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1134
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1261
 msgid "Cannot install APK files right now. Wait for the current operation to finish."
 msgstr "لا يمكن تثبيت ملفات APK الآن. انتظر حتى تنتهي العملية الحالية."
 
-#: src/a11yadbui/application/managers/package_manager.py:970
+#: src/a11yadbui/application/managers/package_manager.py:977
 msgid "Cannot launch '{package_name}': This package does not provide a launchable home-screen activity."
 msgstr "تعذر تشغيل '{package_name}': لا توفر هذه الحزمة نشاطاً قابلاً للتشغيل من الشاشة الرئيسية."
 
@@ -657,11 +701,11 @@ msgstr "التحقق من وجود تحديثات الآن"
 msgid "Checking for updates..."
 msgstr "جارٍ التحقق من وجود تحديثات..."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:372
+#: src/a11yadbui/presentation/tabs/apps_tab.py:418
 msgid "Choose ascending or descending sort order."
 msgstr "اختر ترتيب الفرز تصاعديًا أو تنازليًا."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:371
+#: src/a11yadbui/presentation/tabs/apps_tab.py:417
 msgid "Choose the field used to sort the applications table."
 msgstr "اختر الحقل المستخدم لفرز جدول التطبيقات."
 
@@ -677,15 +721,15 @@ msgstr "مسح الإدخال (&I)"
 msgid "Clear &Output"
 msgstr "مسح المخرجات (&O)"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:330 src/a11yadbui/presentation/tabs/apps_tab.py:1021
+#: src/a11yadbui/presentation/tabs/apps_tab.py:372 src/a11yadbui/presentation/tabs/apps_tab.py:1148
 msgid "Clear Da&ta"
 msgstr "مسح البيانات (&T)"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1378
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1512
 msgid "Clear Data"
 msgstr "مسح البيانات"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1376
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1510
 msgid "Clear Data - {name}"
 msgstr "مسح البيانات - {name}"
 
@@ -697,7 +741,7 @@ msgstr "مسح السجلات (&O)"
 msgid "Clear all text in the output console. Shortcut: Ctrl+L."
 msgstr "مسح كافة النصوص في وحدة التحكم بالمخرجات. الاختصار: Ctrl+L."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:331
+#: src/a11yadbui/presentation/tabs/apps_tab.py:373
 msgid "Clear application data"
 msgstr "مسح بيانات التطبيق"
 
@@ -721,7 +765,7 @@ msgstr "مسح مخرجات السجل"
 msgid "Clear text in the command input box. Shortcut: Ctrl+K."
 msgstr "مسح النص في مربع إدخال الأوامر. الاختصار: Ctrl+K."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1386
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1520
 msgid "Clearing data for {name}..."
 msgstr "جارٍ مسح بيانات {name}..."
 
@@ -857,7 +901,7 @@ msgstr "الأجهزة المتصلة واكتشاف الأجهزة"
 msgid "Connected device status"
 msgstr "حالة الجهاز المتصل"
 
-#: src/a11yadbui/application/managers/package_manager.py:252
+#: src/a11yadbui/application/managers/package_manager.py:259
 msgid "Connected to the companion app. Loading app names and icons."
 msgstr "تم الاتصال بالتطبيق المرافق. جارٍ تحميل أسماء التطبيقات وأيقوناتها."
 
@@ -877,7 +921,7 @@ msgstr "الاتصال"
 msgid "Connection Methods"
 msgstr "طرق الاتصال"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1001
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1128
 msgid "Context menu for managing the selected application."
 msgstr "قائمة سياقية لإدارة التطبيق المحدد."
 
@@ -929,47 +973,47 @@ msgstr "نسخ تقرير التثبيت بالكامل إلى الحافظة."
 msgid "Copyright: {copyright}"
 msgstr "حقوق النشر: {copyright}"
 
-#: src/a11yadbui/application/managers/package_manager.py:872
+#: src/a11yadbui/application/managers/package_manager.py:879
 msgid "Could not clear data for '{package_name}'."
 msgstr "تعذر مسح بيانات '{package_name}'."
 
-#: src/a11yadbui/application/managers/package_manager.py:951
+#: src/a11yadbui/application/managers/package_manager.py:958
 msgid "Could not disable '{package_name}'."
 msgstr "تعذر تعطيل '{package_name}'."
 
-#: src/a11yadbui/application/managers/package_manager.py:925
+#: src/a11yadbui/application/managers/package_manager.py:932
 msgid "Could not enable '{package_name}'."
 msgstr "تعذر تفعيل '{package_name}'."
 
-#: src/a11yadbui/application/managers/package_manager.py:897
+#: src/a11yadbui/application/managers/package_manager.py:904
 msgid "Could not force stop '{package_name}'."
 msgstr "تعذر إيقاف '{package_name}' إجبارياً."
 
-#: src/a11yadbui/application/managers/package_manager.py:987
+#: src/a11yadbui/application/managers/package_manager.py:994
 msgid "Could not launch '{package_name}'."
 msgstr "تعذر تشغيل '{package_name}'."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1360
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1494
 msgid "Could not load application details: {error}"
 msgstr "تعذّر تحميل تفاصيل التطبيق: {error}"
 
-#: src/a11yadbui/application/managers/package_manager.py:572
+#: src/a11yadbui/application/managers/package_manager.py:579
 msgid "Could not locate APK files for '{package_name}'."
 msgstr "تعذّر العثور على ملفات APK للتطبيق '{package_name}'."
 
-#: src/a11yadbui/application/managers/package_manager.py:843
+#: src/a11yadbui/application/managers/package_manager.py:850
 msgid "Could not remove or disable '{package_name}'. This system package is protected by the device firmware and cannot be removed without root access."
 msgstr "تعذرت إزالة '{package_name}' أو تعطيلها. حزمة النظام هذه محمية من نظام الجهاز ولا يمكن إزالتها بدون صلاحيات الروت."
 
-#: src/a11yadbui/application/managers/package_manager.py:803
+#: src/a11yadbui/application/managers/package_manager.py:810
 msgid "Could not uninstall '{package_name}' due to system restrictions, so it was disabled for the current user instead."
 msgstr "تعذر إلغاء تثبيت '{package_name}' بسبب قيود النظام، لذا تم تعطيلها للمستخدم الحالي بدلاً من ذلك."
 
-#: src/a11yadbui/application/managers/package_manager.py:826
+#: src/a11yadbui/application/managers/package_manager.py:833
 msgid "Could not uninstall '{package_name}' due to system restrictions, so it was hidden for the current user instead."
 msgstr "تعذر إلغاء تثبيت '{package_name}' بسبب قيود النظام، لذا تم إخفاؤها للمستخدم الحالي بدلاً من ذلك."
 
-#: src/a11yadbui/application/managers/package_manager.py:724
+#: src/a11yadbui/application/managers/package_manager.py:731
 msgid "Could not uninstall '{package_name}'."
 msgstr "تعذر إلغاء تثبيت '{package_name}'."
 
@@ -997,13 +1041,21 @@ msgstr "ملف تنفيذي مخصص (&X)"
 msgid "Custom Executable"
 msgstr "ملف تنفيذي مخصص"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:335 src/a11yadbui/presentation/tabs/apps_tab.py:990 src/a11yadbui/presentation/tabs/apps_tab.py:979
+#: src/a11yadbui/presentation/tabs/apps_tab.py:377 src/a11yadbui/presentation/tabs/apps_tab.py:1117 src/a11yadbui/presentation/tabs/apps_tab.py:1106
 msgid "D&isable"
 msgstr "تعطيل (&I)"
 
 #: src/a11yadbui/core/enums/settings_enums.py:35 src/a11yadbui/presentation/tabs/settings_tab.py:251
 msgid "Dark"
 msgstr "داكن"
+
+#: src/a11yadbui/presentation/dialogs/app_details_dialog.py:133
+msgid "Data Size: {size}"
+msgstr "حجم البيانات: {size}"
+
+#: src/a11yadbui/core/models/package_info.py:84
+msgid "Data: {size}"
+msgstr "البيانات: {size}"
 
 #: src/a11yadbui/core/enums/settings_enums.py:80 src/a11yadbui/presentation/tabs/logcat_tab.py:156 src/a11yadbui/presentation/tabs/settings_tab.py:363
 msgid "Debug"
@@ -1021,7 +1073,7 @@ msgstr "الافتراضي: الصور"
 msgid "Default: Videos"
 msgstr "الافتراضي: مقاطع الفيديو"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:260
+#: src/a11yadbui/presentation/tabs/apps_tab.py:280
 msgid "Descending"
 msgstr "تنازلي"
 
@@ -1029,11 +1081,11 @@ msgstr "تنازلي"
 msgid "Description: {description}"
 msgstr "الوصف: {description}"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:387
+#: src/a11yadbui/presentation/tabs/apps_tab.py:437
 msgid "Destructive action. Deletes application data and cache."
 msgstr "إجراء مدمر. يحذف بيانات التطبيق وذاكرة التخزين المؤقت."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:389
+#: src/a11yadbui/presentation/tabs/apps_tab.py:439
 msgid "Destructive action. Removes the application from the device."
 msgstr "إجراء مدمر. يزيل التطبيق من الجهاز."
 
@@ -1041,7 +1093,7 @@ msgstr "إجراء مدمر. يزيل التطبيق من الجهاز."
 msgid "Details - {name}"
 msgstr "تفاصيل - {name}"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1350
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1484
 msgid "Details loaded for {name}."
 msgstr "تم تحميل تفاصيل {name}."
 
@@ -1113,23 +1165,23 @@ msgstr "نافذة تعرض رمز QR للاقتران بتصحيح الأخطا
 msgid "Dialog displaying package details. Read continuous details or copy information."
 msgstr "نافذة تعرض تفاصيل الحزمة. اقرأ التفاصيل المستمرة أو انسخ المعلومات."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1411
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1545
 msgid "Disable"
 msgstr "تعطيل"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1409
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1543
 msgid "Disable - {name}"
 msgstr "تعطيل - {name}"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:981
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1108
 msgid "Disable application {name}"
 msgstr "تعطيل التطبيق {name}"
 
-#: src/a11yadbui/core/models/package_info.py:48 src/a11yadbui/presentation/tabs/apps_tab.py:209
+#: src/a11yadbui/core/models/package_info.py:52 src/a11yadbui/presentation/tabs/apps_tab.py:211
 msgid "Disabled"
 msgstr "معطل"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1403
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1537
 msgid ""
 "Disabling '{name}' ({package}) may cause parts of the system or other applications that rely on it to behave unexpectedly.\n"
 "\n"
@@ -1139,7 +1191,7 @@ msgstr ""
 "\n"
 "هل أنت متأكد من رغبتك في تعطيل هذا التطبيق؟"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1419
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1553
 msgid "Disabling {name}..."
 msgstr "جارٍ تعطيل {name}..."
 
@@ -1175,7 +1227,7 @@ msgstr "جارٍ قطع الاتصال بالجهاز اللاسلكي..."
 msgid "Disconnection failed."
 msgstr "فشل قطع الاتصال."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:551
+#: src/a11yadbui/presentation/tabs/apps_tab.py:604
 msgid "Discovering installed packages..."
 msgstr "جارٍ استكشاف الحزم المثبتة..."
 
@@ -1215,7 +1267,7 @@ msgstr "جارٍ تنزيل التحديث... يرجى الانتظار."
 msgid "Downloading update: {percent}%"
 msgstr "جارٍ تنزيل التحديث: {percent}%"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:984
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1111
 msgid "E&nable"
 msgstr "تفعيل (&N)"
 
@@ -1227,7 +1279,7 @@ msgstr "تنفيذ (&X)"
 msgid "E&xport Logs..."
 msgstr "تصدير السجلات (&X)..."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:310 src/a11yadbui/presentation/tabs/apps_tab.py:1017
+#: src/a11yadbui/presentation/tabs/apps_tab.py:352 src/a11yadbui/presentation/tabs/apps_tab.py:1144
 msgid "E&xtract APK..."
 msgstr "استخراج APK... (&X)"
 
@@ -1243,7 +1295,7 @@ msgstr "الوقت المنقضي: {minutes:02d}:{seconds:02d}"
 msgid "Emulator"
 msgstr "محاكي"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:986
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1113
 msgid "Enable application {name}"
 msgstr "تفعيل التطبيق {name}"
 
@@ -1259,19 +1311,19 @@ msgstr "تفعيل الأوصاف التفصيلية لإمكانية الوصو
 msgid "Enable detailed accessible descriptions, requires restart"
 msgstr "تفعيل الأوصاف التفصيلية لإمكانية الوصول، تتطلب إعادة التشغيل"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:336
+#: src/a11yadbui/presentation/tabs/apps_tab.py:378
 msgid "Enable or disable application"
 msgstr "تفعيل أو تعطيل التطبيق"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:388
+#: src/a11yadbui/presentation/tabs/apps_tab.py:438
 msgid "Enable or disable selected application."
 msgstr "تفعيل أو تعطيل التطبيق المحدد."
 
-#: src/a11yadbui/core/models/package_info.py:48 src/a11yadbui/presentation/tabs/apps_tab.py:208
+#: src/a11yadbui/core/models/package_info.py:52 src/a11yadbui/presentation/tabs/apps_tab.py:210
 msgid "Enabled"
 msgstr "مفعل"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1431
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1565
 msgid "Enabling {name}..."
 msgstr "جارٍ تفعيل {name}..."
 
@@ -1399,27 +1451,27 @@ msgstr "تصدير مدخلات السجل إلى ملف"
 msgid "Exported {count} log entries to {filename}."
 msgstr "تم تصدير {count} مدخل سجل إلى {filename}."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:311
+#: src/a11yadbui/presentation/tabs/apps_tab.py:353
 msgid "Extract APK"
 msgstr "استخراج APK"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1220
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1347
 msgid "Extract APK - {name}"
 msgstr "استخراج APK - {name}"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:766
+#: src/a11yadbui/presentation/tabs/apps_tab.py:819
 msgid "Extract APK Complete"
 msgstr "اكتمل استخراج APK"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:770
+#: src/a11yadbui/presentation/tabs/apps_tab.py:823
 msgid "Extract APK Failed"
 msgstr "فشل استخراج APK"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:383
+#: src/a11yadbui/presentation/tabs/apps_tab.py:433
 msgid "Extract the selected application's APK file(s) to this computer."
 msgstr "استخراج ملف أو ملفات APK الخاصة بالتطبيق المحدد إلى هذا الحاسوب."
 
-#: src/a11yadbui/application/managers/package_manager.py:682
+#: src/a11yadbui/application/managers/package_manager.py:689
 msgid ""
 "Extracted {count} APK files (split APK) to:\n"
 "{path}"
@@ -1427,7 +1479,7 @@ msgstr ""
 "تم استخراج {count} ملفات APK (حزمة مقسّمة) إلى:\n"
 "{path}"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1231
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1358
 msgid "Extracting {name}..."
 msgstr "جارٍ استخراج {name}..."
 
@@ -1463,11 +1515,11 @@ msgstr "فشل تنزيل التحديث: {error}"
 msgid "Failed to export logs: {error}"
 msgstr "فشل تصدير السجلات: {error}"
 
-#: src/a11yadbui/application/managers/package_manager.py:617
+#: src/a11yadbui/application/managers/package_manager.py:624
 msgid "Failed to extract APK for '{package_name}'."
 msgstr "فشل استخراج ملف APK للتطبيق '{package_name}'."
 
-#: src/a11yadbui/application/managers/package_manager.py:670
+#: src/a11yadbui/application/managers/package_manager.py:677
 msgid "Failed to extract split APK '{name}'."
 msgstr "فشل استخراج ملف APK المقسّم '{name}'."
 
@@ -1515,35 +1567,43 @@ msgstr "تصفية السجلات"
 msgid "Filter PID..."
 msgstr "تصفية PID..."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:210
+#: src/a11yadbui/presentation/tabs/apps_tab.py:252
+msgid "Filter application size"
+msgstr "تصفية حجم التطبيق"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:212
 msgid "Filter application status"
 msgstr "تصفية حالة التطبيق"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:187
+#: src/a11yadbui/presentation/tabs/apps_tab.py:189
 msgid "Filter application type"
 msgstr "تصفية نوع التطبيق"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:364
+#: src/a11yadbui/presentation/tabs/apps_tab.py:406
 msgid "Filter applications by installer source such as Google Play Store, sideloaded APKs, OEM stores, or preinstalled system apps."
 msgstr "تصفية التطبيقات حسب مصدر التثبيت مثل متجر Google Play أو ملفات APK المثبتة يدويًا أو متاجر الشركة المصنّعة أو تطبيقات النظام المسبقة."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:363
+#: src/a11yadbui/presentation/tabs/apps_tab.py:413
+msgid "Filter applications by total real size (requires A11yAdbUI Android Bridge with Usage Access permission)."
+msgstr "تصفية التطبيقات حسب الحجم الحقيقي الإجمالي (يتطلب A11yAdbUI Android Bridge مع صلاحية الوصول إلى الاستخدام)."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:405
 msgid "Filter between all, enabled, and disabled applications."
 msgstr "التصفية بين جميع التطبيقات أو المفعّلة أو المعطّلة."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:362
+#: src/a11yadbui/presentation/tabs/apps_tab.py:404
 msgid "Filter between all, user, and system applications."
 msgstr "التصفية بين جميع التطبيقات أو تطبيقات المستخدم أو تطبيقات النظام."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:368
+#: src/a11yadbui/presentation/tabs/apps_tab.py:410
 msgid "Filter between applications with a launcher icon and background services only."
 msgstr "التصفية بين التطبيقات التي لديها أيقونة تشغيل وخدمات الخلفية فقط."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:224
+#: src/a11yadbui/presentation/tabs/apps_tab.py:226
 msgid "Filter installation source"
 msgstr "تصفية مصدر التثبيت"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:236
+#: src/a11yadbui/presentation/tabs/apps_tab.py:238
 msgid "Filter launchable applications"
 msgstr "تصفية التطبيقات القابلة للتشغيل"
 
@@ -1555,7 +1615,7 @@ msgstr "تصفية السجلات حسب رقم معرف العملية بالض
 msgid "Filter logs matching component tag substring."
 msgstr "تصفية السجلات المطابقة لجزء من وسم المكون."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:175
+#: src/a11yadbui/presentation/tabs/apps_tab.py:177
 msgid "Filter packages by name or package ID..."
 msgstr "تصفية الحزم بالاسم أو معرف الحزمة..."
 
@@ -1563,19 +1623,19 @@ msgstr "تصفية الحزم بالاسم أو معرف الحزمة..."
 msgid "Filter tag..."
 msgstr "تصفية الوسم..."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:321
+#: src/a11yadbui/presentation/tabs/apps_tab.py:363
 msgid "Force stop selected application"
 msgstr "إيقاف إجباري للتطبيق المحدد"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:385
+#: src/a11yadbui/presentation/tabs/apps_tab.py:435
 msgid "Force stop selected application processes."
 msgstr "إيقاف إجباري لعمليات التطبيق المحدد."
 
-#: src/a11yadbui/application/managers/package_manager.py:891
+#: src/a11yadbui/application/managers/package_manager.py:898
 msgid "Force stopped '{package_name}'."
 msgstr "تم إيقاف '{package_name}' إجبارياً."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1309
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1436
 msgid "Force stopping {name}..."
 msgstr "جارٍ إيقاف {name} إجبارياً..."
 
@@ -1607,7 +1667,7 @@ msgstr "توليد رمز QR جديد وإعادة بدء انتظار مسحه 
 msgid "GitHub Repository: {url}"
 msgstr "مستودع GitHub: {url}"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:220
+#: src/a11yadbui/presentation/tabs/apps_tab.py:222
 msgid "Google Play Store"
 msgstr "متجر Google Play"
 
@@ -1635,15 +1695,15 @@ msgstr "معلومات حول توصيل أجهزة أندرويد عبر كاب
 msgid "Information explaining automatic discovery of USB debugging devices."
 msgstr "معلومات تشرح الاكتشاف التلقائي لأجهزة تصحيح أخطاء USB."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:162
+#: src/a11yadbui/presentation/tabs/apps_tab.py:164
 msgid "Initializing applications view..."
 msgstr "جارٍ تهيئة عرض التطبيقات..."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:298
+#: src/a11yadbui/presentation/tabs/apps_tab.py:340
 msgid "Install A&PK(s)..."
 msgstr "تثبيت APK... (&P)"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:299
+#: src/a11yadbui/presentation/tabs/apps_tab.py:341
 msgid "Install APK"
 msgstr "تثبيت APK"
 
@@ -1707,11 +1767,11 @@ msgstr "حالة التثبيت"
 msgid "Installation was blocked by device user restrictions or device policy."
 msgstr "تم حظر التثبيت بسبب قيود مستخدم الجهاز أو سياسة الجهاز."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:276
+#: src/a11yadbui/presentation/tabs/apps_tab.py:315
 msgid "Installed Android Applications"
 msgstr "تطبيقات أندرويد المثبتة"
 
-#: src/a11yadbui/application/managers/package_manager.py:513 src/a11yadbui/presentation/tabs/apps_tab.py:723
+#: src/a11yadbui/application/managers/package_manager.py:520 src/a11yadbui/presentation/tabs/apps_tab.py:776
 msgid "Installed {succeeded} of {total} applications ({failed} failed)."
 msgstr "تم تثبيت {succeeded} من أصل {total} تطبيق (فشل {failed})."
 
@@ -1727,15 +1787,15 @@ msgstr "جارٍ تثبيت التطبيقات"
 msgid "Installing the companion app..."
 msgstr "جارٍ تثبيت التطبيق المرافق..."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1167
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1294
 msgid "Installing {count} applications..."
 msgstr "جارٍ تثبيت {count} تطبيق..."
 
-#: src/a11yadbui/application/managers/package_manager.py:422
+#: src/a11yadbui/application/managers/package_manager.py:429
 msgid "Installing {index} of {total}: {name}..."
 msgstr "جارٍ تثبيت {index} من {total}: {name}..."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1165
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1292
 msgid "Installing {name}..."
 msgstr "جارٍ تثبيت {name}..."
 
@@ -1759,7 +1819,7 @@ msgstr "متتبع المشكلات: {url}"
 msgid "Lang&uage (requires restart):"
 msgstr "اللغة (تتطلب إعادة التشغيل) (&U):"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:315 src/a11yadbui/presentation/tabs/apps_tab.py:1005
+#: src/a11yadbui/presentation/tabs/apps_tab.py:357 src/a11yadbui/presentation/tabs/apps_tab.py:1132
 msgid "Launc&h"
 msgstr "تشغيل (&H)"
 
@@ -1767,27 +1827,31 @@ msgstr "تشغيل (&H)"
 msgid "Launch A11yAdbUI"
 msgstr "تشغيل A11yAdbUI"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:316
+#: src/a11yadbui/presentation/tabs/apps_tab.py:419
+msgid "Launch A11yAdbUI Android Bridge on the device so you can grant Usage Access in Android settings."
+msgstr "تشغيل A11yAdbUI Android Bridge على الجهاز لمنح صلاحية الوصول إلى الاستخدام من إعدادات أندرويد."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:358
 msgid "Launch selected application"
 msgstr "تشغيل التطبيق المحدد"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:384
+#: src/a11yadbui/presentation/tabs/apps_tab.py:434
 msgid "Launch selected application on the active device."
 msgstr "تشغيل التطبيق المحدد على الجهاز النشط."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:229
+#: src/a11yadbui/presentation/tabs/apps_tab.py:231
 msgid "Launch:"
 msgstr "التشغيل:"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:234
+#: src/a11yadbui/presentation/tabs/apps_tab.py:236
 msgid "Launchable Only"
 msgstr "القابلة للتشغيل فقط"
 
-#: src/a11yadbui/application/managers/package_manager.py:981
+#: src/a11yadbui/application/managers/package_manager.py:988
 msgid "Launched '{package_name}' successfully."
 msgstr "تم تشغيل '{package_name}' بنجاح."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1290
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1417
 msgid "Launching {name}..."
 msgstr "جارٍ تشغيل {name}..."
 
@@ -1803,7 +1867,7 @@ msgstr "الترخيص: {license}"
 msgid "Light"
 msgstr "فاتح"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:374
+#: src/a11yadbui/presentation/tabs/apps_tab.py:424
 msgid "List of installed applications. Navigate with Up and Down arrow keys. You can also drag and drop .apk files onto this tab to install them."
 msgstr "قائمة التطبيقات المثبتة. تنقّل باستخدام سهمي الأعلى والأسفل. يمكنك أيضًا سحب ملفات .apk وإفلاتها داخل هذا التبويب لتثبيتها."
 
@@ -1811,11 +1875,11 @@ msgstr "قائمة التطبيقات المثبتة. تنقّل باستخدا�
 msgid "Live status updates for QR code pairing."
 msgstr "تحديثات الحالة المباشرة للاقتران عبر رمز QR."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:606
+#: src/a11yadbui/presentation/tabs/apps_tab.py:659
 msgid "Loading application icons..."
 msgstr "جارٍ تحميل أيقونات التطبيقات..."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1340 src/a11yadbui/presentation/tabs/apps_tab.py:1344
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1474 src/a11yadbui/presentation/tabs/apps_tab.py:1478
 msgid "Loading details for {name}..."
 msgstr "جارٍ تحميل تفاصيل {name}..."
 
@@ -1875,7 +1939,7 @@ msgstr "فيديو MP4 (*.mp4);;كافة الملفات (*.*)"
 msgid "Main application window containing navigation tabs and device status."
 msgstr "نافذة التطبيق الرئيسية التي تحتوي على تبويبات التنقل وحالة الجهاز."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:358
+#: src/a11yadbui/presentation/tabs/apps_tab.py:400
 msgid "Manage installed Android applications, install APKs, uninstall, and view details."
 msgstr "إدارة تطبيقات أندرويد المثبتة وتثبيت حزم APK وإلغاء التثبيت وعرض التفاصيل."
 
@@ -1903,7 +1967,7 @@ msgstr "أمر ADB الفرعي مفقود."
 msgid "Model"
 msgstr "الطراز"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:245
+#: src/a11yadbui/presentation/tabs/apps_tab.py:261
 msgid "Name"
 msgstr "الاسم"
 
@@ -1923,7 +1987,7 @@ msgstr "مربع حوار يتوفر تحديث جديد"
 msgid "No ADB output available."
 msgstr "لا تتوفر مخرجات من ADB."
 
-#: src/a11yadbui/application/managers/package_manager.py:399
+#: src/a11yadbui/application/managers/package_manager.py:406
 msgid "No APK files were selected."
 msgstr "لم يتم تحديد أي ملفات APK."
 
@@ -1939,7 +2003,7 @@ msgstr "لم تظهر أي خدمة mDNS من نوع _adb-tls-pairing قبل ا�
 msgid "No compatible download found for your operating system."
 msgstr "لم يتم العثور على ملف تنزيل متوافق مع نظام التشغيل لديك."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:506
+#: src/a11yadbui/presentation/tabs/apps_tab.py:559
 msgid "No connected Android device selected. Select an active device in the Devices tab."
 msgstr "لم يتم تحديد جهاز أندرويد متصل. حدد جهازاً نشطاً في تبويب الأجهزة."
 
@@ -1987,7 +2051,7 @@ msgstr "ملاحظة: يتم اكتشاف الأجهزة المتصلة عبر �
 msgid "Number of processed APK files out of the total selected."
 msgstr "عدد ملفات APK التي تمت معالجتها من إجمالي الملفات المحددة."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:222
+#: src/a11yadbui/presentation/tabs/apps_tab.py:224
 msgid "OEM / Other Store"
 msgstr "متجر الشركة المصنّعة / متجر آخر"
 
@@ -2009,13 +2073,21 @@ msgstr ""
 "\n"
 "هل ترغب في إعادة تشغيل التطبيق الآن؟"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1128
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1255
 msgid "Only .apk files can be installed by drag and drop."
 msgstr "يمكن تثبيت ملفات .apk فقط عن طريق السحب والإفلات."
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:301
+msgid "Open A11yAdbUI Android Bridge on device"
+msgstr "فتح A11yAdbUI Android Bridge على الجهاز"
 
 #: installer/A11yAdbUI.iss:1
 msgid "Open Application Directory"
 msgstr "فتح مجلد تثبيت التطبيق"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:300
+msgid "Open Bridge App"
+msgstr "فتح تطبيق الجسر"
 
 #: src/a11yadbui/presentation/tabs/about_tab.py:112
 msgid "Open User Guide in browser"
@@ -2041,15 +2113,19 @@ msgstr "فتح دليل المستخدم الشامل في متصفح الويب
 msgid "Open file dialog to locate custom ADB binary."
 msgstr "فتح نافذة لاختيار ملف ADB تنفيذي مخصص."
 
+#: src/a11yadbui/presentation/tabs/apps_tab.py:891 src/a11yadbui/presentation/tabs/apps_tab.py:899
+msgid "Opening A11yAdbUI Android Bridge on device..."
+msgstr "جارٍ فتح A11yAdbUI Android Bridge على الجهاز..."
+
 #: src/a11yadbui/presentation/tabs/about_tab.py:253
 msgid "Operating System: {system}"
 msgstr "نظام التشغيل: {system}"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:807 src/a11yadbui/presentation/windows/main_window.py:415
+#: src/a11yadbui/presentation/tabs/apps_tab.py:860 src/a11yadbui/presentation/windows/main_window.py:415
 msgid "Operation cancelled."
 msgstr "تم إلغاء العملية."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:712 src/a11yadbui/presentation/tabs/apps_tab.py:694 src/a11yadbui/presentation/windows/main_window.py:409
+#: src/a11yadbui/presentation/tabs/apps_tab.py:765 src/a11yadbui/presentation/tabs/apps_tab.py:747 src/a11yadbui/presentation/windows/main_window.py:409
 msgid "Operation completed successfully."
 msgstr "اكتملت العملية بنجاح."
 
@@ -2057,11 +2133,11 @@ msgstr "اكتملت العملية بنجاح."
 msgid "Operation completed."
 msgstr "اكتملت العملية."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:743 src/a11yadbui/presentation/tabs/apps_tab.py:672 src/a11yadbui/presentation/tabs/screen_tab.py:387 src/a11yadbui/presentation/tabs/screen_tab.py:367 src/a11yadbui/presentation/windows/main_window.py:412 src/a11yadbui/presentation/windows/main_window.py:404
+#: src/a11yadbui/presentation/tabs/apps_tab.py:796 src/a11yadbui/presentation/tabs/apps_tab.py:725 src/a11yadbui/presentation/tabs/screen_tab.py:387 src/a11yadbui/presentation/tabs/screen_tab.py:367 src/a11yadbui/presentation/windows/main_window.py:412 src/a11yadbui/presentation/windows/main_window.py:404
 msgid "Operation failed: {error}"
 msgstr "فشلت العملية: {error}"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1498 src/a11yadbui/presentation/tabs/apps_tab.py:575 src/a11yadbui/presentation/tabs/screen_tab.py:332
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1632 src/a11yadbui/presentation/tabs/apps_tab.py:628 src/a11yadbui/presentation/tabs/screen_tab.py:332
 msgid "Operation in progress..."
 msgstr "العملية قيد التنفيذ..."
 
@@ -2073,7 +2149,7 @@ msgstr "العملية قيد التنفيذ: {op_type}..."
 msgid "Operation started..."
 msgstr "بدأت العملية..."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:255
+#: src/a11yadbui/presentation/tabs/apps_tab.py:275
 msgid "Order:"
 msgstr "الترتيب:"
 
@@ -2093,6 +2169,10 @@ msgstr "عنوان قسم المخرجات"
 msgid "Output:"
 msgstr "المخرجات:"
 
+#: src/a11yadbui/presentation/tabs/apps_tab.py:251
+msgid "Over 1 GB"
+msgstr "أكبر من 1 جيجابايت"
+
 #: src/a11yadbui/presentation/tabs/logcat_tab.py:176
 msgid "P&ID:"
 msgstr "معرف العملية (PID) (&I):"
@@ -2105,23 +2185,23 @@ msgstr "المنفذ (&O):"
 msgid "PNG Images (*.png);;All Files (*.*)"
 msgstr "صور PNG (*.png);;كافة الملفات (*.*)"
 
-#: src/a11yadbui/application/managers/package_manager.py:943
+#: src/a11yadbui/application/managers/package_manager.py:950
 msgid "Package '{package_name}' disabled successfully."
 msgstr "تم تعطيل الحزمة '{package_name}' بنجاح."
 
-#: src/a11yadbui/application/managers/package_manager.py:917
+#: src/a11yadbui/application/managers/package_manager.py:924
 msgid "Package '{package_name}' enabled successfully."
 msgstr "تم تفعيل الحزمة '{package_name}' بنجاح."
 
-#: src/a11yadbui/application/managers/package_manager.py:779
+#: src/a11yadbui/application/managers/package_manager.py:786
 msgid "Package '{package_name}' uninstalled for the current user (user 0)."
 msgstr "تم إلغاء تثبيت الحزمة '{package_name}' للمستخدم الحالي (user 0)."
 
-#: src/a11yadbui/application/managers/package_manager.py:712
+#: src/a11yadbui/application/managers/package_manager.py:719
 msgid "Package '{package_name}' uninstalled successfully."
 msgstr "تم إلغاء تثبيت الحزمة '{package_name}' بنجاح."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:246
+#: src/a11yadbui/presentation/tabs/apps_tab.py:262
 msgid "Package ID"
 msgstr "معرّف الحزمة"
 
@@ -2233,7 +2313,7 @@ msgstr "رقم المنفذ المعروض في نافذة اقتران تصحي
 msgid "Port number for wireless ADB connection. Default is 5555."
 msgstr "رقم المنفذ لاتصال ADB اللاسلكي. الافتراضي هو 5555."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:223
+#: src/a11yadbui/presentation/tabs/apps_tab.py:225
 msgid "Preinstalled (System)"
 msgstr "مثبّت مسبقًا (نظام)"
 
@@ -2321,6 +2401,10 @@ msgstr "جاهز - لا يوجد جهاز نشط"
 msgid "Ready."
 msgstr "جاهز."
 
+#: src/a11yadbui/application/managers/bridge_manager.py:116
+msgid "Real app sizes require the optional A11yAdbUI Android Bridge companion app. Install it from the Devices tab to view and filter by app size and data. All other features continue to work normally."
+msgstr "عرض الأحجام الحقيقية للتطبيقات يتطلب التطبيق المرافق الاختياري A11yAdbUI Android Bridge. ثبّته من تبويب الأجهزة لعرض الأحجام والتصفية حسب الحجم والبيانات. بقية الميزات تستمر في العمل بشكل طبيعي."
+
 #: src/a11yadbui/presentation/tabs/settings_tab.py:284
 msgid "Recordin&g Folder:"
 msgstr "مجلد التسجيلات (&G):"
@@ -2369,7 +2453,7 @@ msgstr "الاسترداد (Recovery)"
 msgid "Refresh Devices"
 msgstr "تحديث قائمة الأجهزة"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:193
+#: src/a11yadbui/presentation/tabs/apps_tab.py:195
 msgid "Refresh applications list"
 msgstr "تحديث قائمة التطبيقات"
 
@@ -2393,7 +2477,7 @@ msgstr "ملاحظات الإصدار وسجل التغييرات"
 msgid "Release notes copied to clipboard."
 msgstr "تم نسخ ملاحظات الإصدار إلى الحافظة."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:373
+#: src/a11yadbui/presentation/tabs/apps_tab.py:423
 msgid "Reload installed packages from active device."
 msgstr "إعادة تحميل الحزم المثبتة من الجهاز النشط."
 
@@ -2487,7 +2571,7 @@ msgstr "حفظ لقطة الشاشة الملتقطة في ملف PNG على ج�
 msgid "Scan for connected Android devices. Keyboard shortcut: Alt+R."
 msgstr "البحث عن أجهزة أندرويد المتصلة. اختصار لوحة المفاتيح: Alt+R."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:567
+#: src/a11yadbui/presentation/tabs/apps_tab.py:620
 msgid "Scanning packages from device..."
 msgstr "جارٍ فحص حزم التطبيقات من الجهاز..."
 
@@ -2551,7 +2635,7 @@ msgstr "حالة لقطة الشاشة"
 msgid "Searc&h:"
 msgstr "البحث (&H):"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:176
+#: src/a11yadbui/presentation/tabs/apps_tab.py:178
 msgid "Search applications"
 msgstr "البحث في التطبيقات"
 
@@ -2563,7 +2647,7 @@ msgstr "البحث في نص رسالة السجل عن جزء نصي محدد."
 msgid "Search messages..."
 msgstr "البحث في الرسائل..."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:171
+#: src/a11yadbui/presentation/tabs/apps_tab.py:173
 msgid "Search:"
 msgstr "البحث:"
 
@@ -2583,7 +2667,7 @@ msgstr "قسم للاقتران الآمن بجهاز أندرويد 11+ باس�
 msgid "Select ADB Executable"
 msgstr "اختر ملف ADB التنفيذي"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1149
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1276
 msgid "Select APK File(s) to Install"
 msgstr "اختر ملف أو ملفات APK للتثبيت"
 
@@ -2599,7 +2683,7 @@ msgstr "اختر مجلد حفظ التسجيلات"
 msgid "Select Screenshot Save Folder"
 msgstr "اختر مجلد حفظ لقطات الشاشة"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:378
+#: src/a11yadbui/presentation/tabs/apps_tab.py:428
 msgid "Select and install one or more APK files onto the device."
 msgstr "اختيار وتثبيت ملف APK واحد أو أكثر على الجهاز."
 
@@ -2679,7 +2763,7 @@ msgstr "حالة الطرفية"
 msgid "Show only log messages at or above this severity level."
 msgstr "عرض رسائل السجل التي تطابق هذا المستوى أو أعلى منه فقط."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:180
+#: src/a11yadbui/presentation/tabs/apps_tab.py:182
 msgid "Show:"
 msgstr "عرض:"
 
@@ -2687,11 +2771,19 @@ msgstr "عرض:"
 msgid "Shows live progress and per-application results while installing APK files."
 msgstr "يعرض التقدم المباشر ونتائج كل تطبيق أثناء تثبيت ملفات APK."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:221
+#: src/a11yadbui/presentation/tabs/apps_tab.py:223
 msgid "Sideloaded / Manual"
 msgstr "تثبيت يدوي (Sideload)"
 
-#: src/a11yadbui/application/managers/package_manager.py:409 src/a11yadbui/application/managers/package_manager.py:475
+#: src/a11yadbui/presentation/tabs/apps_tab.py:313
+msgid "Size"
+msgstr "الحجم"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:243
+msgid "Size:"
+msgstr "الحجم:"
+
+#: src/a11yadbui/application/managers/package_manager.py:416 src/a11yadbui/application/managers/package_manager.py:482
 msgid "Skipped (installation cancelled)."
 msgstr "تم التخطي (تم إلغاء التثبيت)."
 
@@ -2699,19 +2791,19 @@ msgstr "تم التخطي (تم إلغاء التثبيت)."
 msgid "Software Updates"
 msgstr "تحديثات البرنامج"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:250
+#: src/a11yadbui/presentation/tabs/apps_tab.py:270
 msgid "Sort applications by"
 msgstr "فرز التطبيقات حسب"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:241
+#: src/a11yadbui/presentation/tabs/apps_tab.py:257
 msgid "Sort by:"
 msgstr "فرز حسب:"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:261
+#: src/a11yadbui/presentation/tabs/apps_tab.py:281
 msgid "Sort order"
 msgstr "اتجاه الفرز"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:215
+#: src/a11yadbui/presentation/tabs/apps_tab.py:217
 msgid "Source:"
 msgstr "المصدر:"
 
@@ -2743,7 +2835,7 @@ msgstr "جارٍ بدء سجل النظام على {serial}..."
 msgid "State"
 msgstr "الحالة"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:248 src/a11yadbui/presentation/tabs/apps_tab.py:274
+#: src/a11yadbui/presentation/tabs/apps_tab.py:264 src/a11yadbui/presentation/tabs/apps_tab.py:313
 msgid "Status"
 msgstr "الحالة"
 
@@ -2767,7 +2859,7 @@ msgstr "رسائل الحالة لإجراءات الإعدادات."
 msgid "Status messages for wireless connection and disconnection."
 msgstr "رسائل الحالة للاتصال وقطع الاتصال اللاسلكي."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:203
+#: src/a11yadbui/presentation/tabs/apps_tab.py:205
 msgid "Status:"
 msgstr "الحالة:"
 
@@ -2807,7 +2899,7 @@ msgstr "إيقاف تسجيل الشاشة"
 msgid "Stop recording and transfer the recorded video to your computer"
 msgstr "إيقاف التسجيل ونقل الفيديو المسجل إلى جهاز الكمبيوتر"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:379
+#: src/a11yadbui/presentation/tabs/apps_tab.py:429
 msgid "Stop the APK installation that is in progress. Available only while an installation is running."
 msgstr "إيقاف تثبيت APK الجاري. متاح فقط أثناء تشغيل التثبيت."
 
@@ -2843,7 +2935,7 @@ msgstr "نجاح"
 msgid "Successfully connected to {target}"
 msgstr "تم الاتصال بنجاح بـ {target}"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:728
+#: src/a11yadbui/presentation/tabs/apps_tab.py:781
 msgid "Successfully installed {succeeded} of {total} applications."
 msgstr "تم تثبيت {succeeded} من أصل {total} تطبيق بنجاح."
 
@@ -2863,11 +2955,11 @@ msgstr "الملخص: الإجمالي {total}، نجح {succeeded}، فشل {fa
 msgid "Switched to {mode} mode."
 msgstr "تم التبديل إلى نمط {mode}."
 
-#: src/a11yadbui/core/enums/settings_enums.py:54 src/a11yadbui/core/models/package_info.py:43
+#: src/a11yadbui/core/enums/settings_enums.py:54 src/a11yadbui/core/models/package_info.py:47
 msgid "System"
 msgstr "نظام"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:185
+#: src/a11yadbui/presentation/tabs/apps_tab.py:187
 msgid "System Applications"
 msgstr "تطبيقات النظام"
 
@@ -2895,7 +2987,7 @@ msgstr "مرشح الوسم"
 msgid "Take Screenshot"
 msgstr "التقاط لقطة شاشة"
 
-#: src/a11yadbui/presentation/dialogs/apk_install_dialog.py:156 src/a11yadbui/presentation/tabs/apps_tab.py:769 src/a11yadbui/presentation/tabs/apps_tab.py:788
+#: src/a11yadbui/presentation/dialogs/apk_install_dialog.py:156 src/a11yadbui/presentation/tabs/apps_tab.py:822 src/a11yadbui/presentation/tabs/apps_tab.py:841
 msgid "Technical details:"
 msgstr "التفاصيل التقنية:"
 
@@ -2923,11 +3015,11 @@ msgstr "تعذر تثبيت التطبيق لأن نظام أندرويد رفض
 msgid "The application is already installed on the device. Reinstallation was not specified."
 msgstr "التطبيق مثبت بالفعل على الجهاز. لم يتم تحديد إعادة التثبيت."
 
-#: src/a11yadbui/application/managers/bridge_manager.py:112
+#: src/a11yadbui/application/managers/bridge_manager.py:155
 msgid "The companion app did not start, so application names and icons are unavailable. Open A11yAdbUI Bridge on the device once and allow its notification, then refresh."
 msgstr "لم يبدأ التطبيق المرافق، لذا أسماء التطبيقات وأيقوناتها غير متاحة. افتح A11yAdbUI Bridge على الجهاز مرة واحدة واسمح بإشعاره، ثم أعد التحديث."
 
-#: src/a11yadbui/application/managers/package_manager.py:244
+#: src/a11yadbui/application/managers/package_manager.py:251
 msgid "The companion app is installed. If your device asks to allow notifications, accept the request."
 msgstr "تم تثبيت التطبيق المرافق. إذا طلب جهازك السماح بالإشعارات فوافق على الطلب."
 
@@ -2935,11 +3027,11 @@ msgstr "تم تثبيت التطبيق المرافق. إذا طلب جهازك 
 msgid "The companion app lets A11yAdbUI show real application names and icons."
 msgstr "يتيح التطبيق المرافق لـ A11yAdbUI عرض الأسماء الحقيقية للتطبيقات وأيقوناتها."
 
-#: src/a11yadbui/application/managers/bridge_manager.py:122
+#: src/a11yadbui/application/managers/bridge_manager.py:167
 msgid "The companion app stopped answering, so application names and icons are unavailable. Details: {error}"
 msgstr "توقف التطبيق المرافق عن الاستجابة، لذا أسماء التطبيقات وأيقوناتها غير متاحة. التفاصيل: {error}"
 
-#: src/a11yadbui/application/managers/package_manager.py:257
+#: src/a11yadbui/application/managers/package_manager.py:264
 msgid "The companion app was installed but is not answering. Unlock the device, open A11yAdbUI Android Bridge, then refresh the applications list."
 msgstr "تم تثبيت التطبيق المرافق لكنه لا يستجيب. افتح قفل الجهاز وشغّل A11yAdbUI Android Bridge ثم حدّث قائمة التطبيقات."
 
@@ -2971,7 +3063,7 @@ msgstr "تعذّر تشغيل التحديث الذي تم تنزيله: {path}"
 msgid "The previous logcat stream is still stopping. Please try again in a moment."
 msgstr "لا يزال بث Logcat السابق يتوقف. يُرجى المحاولة بعد لحظات."
 
-#: src/a11yadbui/application/managers/package_manager.py:326
+#: src/a11yadbui/application/managers/package_manager.py:333
 msgid "The selected APK file could not be found."
 msgstr "تعذر العثور على ملف APK المحدد."
 
@@ -2979,7 +3071,7 @@ msgstr "تعذر العثور على ملف APK المحدد."
 msgid "The selected file is corrupt, incomplete, or not a valid Android APK package."
 msgstr "الملف المحدد تالف أو غير مكتمل أو ليس حزمة APK صالحة لأندرويد."
 
-#: src/a11yadbui/application/managers/package_manager.py:335
+#: src/a11yadbui/application/managers/package_manager.py:342
 msgid "The selected path is not a valid file."
 msgstr "المسار المحدد ليس ملفاً صالحاً."
 
@@ -3035,9 +3127,13 @@ msgstr "يتطلب هذا التطبيق إصداراً أحدث من أندرو
 msgid "This application was built as a test-only package and cannot be installed normally."
 msgstr "تم إنشاء هذا التطبيق كحزمة اختبار فقط ولا يمكن تثبيته بالطريقة العادية."
 
-#: src/a11yadbui/application/managers/package_manager.py:236 src/a11yadbui/presentation/helpers/bridge_setup.py:96
+#: src/a11yadbui/application/managers/package_manager.py:243 src/a11yadbui/presentation/helpers/bridge_setup.py:96
 msgid "This copy of A11yAdbUI has no companion app."
 msgstr "لا تحتوي هذه النسخة من A11yAdbUI على التطبيق المرافق."
+
+#: src/a11yadbui/application/managers/bridge_manager.py:136
+msgid "This version of A11yAdbUI Android Bridge does not report real app sizes. Update the companion app from the Devices tab to enable size sorting and filtering."
+msgstr "هذا الإصدار من A11yAdbUI Android Bridge لا يدعم إرسال الأحجام الحقيقية للتطبيقات. حدّث التطبيق المرافق من تبويب الأجهزة لتفعيل الفرز والتصفية حسب الحجم."
 
 #: src/a11yadbui/application/managers/device_manager.py:600
 msgid "Timed out waiting for the phone to scan the QR code. Make sure both devices are on the same Wi-Fi network."
@@ -3053,6 +3149,18 @@ msgstr ""
 "\n"
 "هل تريد تثبيته الآن؟"
 
+#: src/a11yadbui/presentation/tabs/apps_tab.py:266
+msgid "Total Size"
+msgstr "الحجم الإجمالي"
+
+#: src/a11yadbui/presentation/dialogs/app_details_dialog.py:129
+msgid "Total Size: {size}"
+msgstr "الحجم الإجمالي: {size}"
+
+#: src/a11yadbui/core/models/package_info.py:80
+msgid "Total: {size}"
+msgstr "الإجمالي: {size}"
+
 #: src/a11yadbui/core/enums/recording_state.py:25
 msgid "Transferring"
 msgstr "جارٍ النقل"
@@ -3061,15 +3169,15 @@ msgstr "جارٍ النقل"
 msgid "Transferring recording from device..."
 msgstr "جارٍ نقل التسجيل من الجهاز..."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1464
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1598
 msgid "Try stronger removal co&mmands for system apps"
 msgstr "تجربة أوامر إزالة أقوى لتطبيقات النظام (&M)"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:247 src/a11yadbui/presentation/tabs/apps_tab.py:274
+#: src/a11yadbui/presentation/tabs/apps_tab.py:263 src/a11yadbui/presentation/tabs/apps_tab.py:313
 msgid "Type"
 msgstr "النوع"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:361
+#: src/a11yadbui/presentation/tabs/apps_tab.py:403
 msgid "Type text to filter the applications table."
 msgstr "اكتب نصاً لتصفية جدول التطبيقات."
 
@@ -3097,27 +3205,31 @@ msgstr "غير مصرح (اقبل الطلب على الجهاز)"
 msgid "Unavailable"
 msgstr "غير متاح"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1463
+#: src/a11yadbui/presentation/tabs/apps_tab.py:248
+msgid "Under 50 MB"
+msgstr "أقل من 50 ميجابايت"
+
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1597
 msgid "Uninstall"
 msgstr "إلغاء التثبيت"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1461
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1595
 msgid "Uninstall - {name}"
 msgstr "إلغاء التثبيت - {name}"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:785
+#: src/a11yadbui/presentation/tabs/apps_tab.py:838
 msgid "Uninstall Complete"
 msgstr "اكتمل إلغاء التثبيت"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:789
+#: src/a11yadbui/presentation/tabs/apps_tab.py:842
 msgid "Uninstall Failed"
 msgstr "فشل إلغاء التثبيت"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:341
+#: src/a11yadbui/presentation/tabs/apps_tab.py:383
 msgid "Uninstall application"
 msgstr "إلغاء تثبيت التطبيق"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1477
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1611
 msgid "Uninstalling {name}..."
 msgstr "جارٍ إلغاء تثبيت {name}..."
 
@@ -3137,7 +3249,7 @@ msgstr "حالة غير معروفة"
 msgid "Unknown connection failure."
 msgstr "فشل اتصال غير معروف."
 
-#: src/a11yadbui/application/managers/package_manager.py:465 src/a11yadbui/presentation/tabs/apps_tab.py:670 src/a11yadbui/presentation/tabs/logcat_tab.py:335 src/a11yadbui/presentation/windows/main_window.py:403
+#: src/a11yadbui/application/managers/package_manager.py:472 src/a11yadbui/presentation/tabs/apps_tab.py:723 src/a11yadbui/presentation/tabs/logcat_tab.py:335 src/a11yadbui/presentation/windows/main_window.py:403
 msgid "Unknown error"
 msgstr "خطأ غير معروف"
 
@@ -3173,6 +3285,10 @@ msgstr "تقدم تنزيل التحديث"
 msgid "Update the companion app"
 msgstr "تحديث التطبيق المرافق"
 
+#: src/a11yadbui/application/managers/bridge_manager.py:128
+msgid "Usage Access permission is not granted to A11yAdbUI Android Bridge. Open the companion app on your device and grant Usage Access in Android Settings to view real app sizes and data (this permission is never granted via ADB)."
+msgstr "صلاحية الوصول إلى الاستخدام غير ممنوحة لتطبيق A11yAdbUI Android Bridge. افتح التطبيق المرافق على هاتفك وامنحه صلاحية الوصول إلى الاستخدام من إعدادات أندرويد لعرض الأحجام الحقيقية والبيانات (لا تُمنح هذه الصلاحية عبر ADB)."
+
 #: src/a11yadbui/presentation/windows/main_window.py:288
 msgid "Use Left and Right arrow keys or Control Tab to switch between application sections."
 msgstr "استخدم مفتاحي السهمين الأيمن والأيسر أو مفتاحي Control وTab للتنقل بين أقسام التطبيق."
@@ -3189,11 +3305,11 @@ msgstr "استخدام ملف ADB تنفيذي مخصص محدد على القر
 msgid "Use bundled Android platform tools or adb found in system PATH."
 msgstr "استخدام أدوات منصة أندرويد المضمنة أو adb الموجود في مسار النظام PATH."
 
-#: src/a11yadbui/core/models/package_info.py:43
+#: src/a11yadbui/core/models/package_info.py:47
 msgid "User"
 msgstr "مستخدم"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:185
+#: src/a11yadbui/presentation/tabs/apps_tab.py:187
 msgid "User Applications"
 msgstr "تطبيقات المستخدم"
 
@@ -3205,7 +3321,7 @@ msgstr "دليل الاستخدام"
 msgid "Verify the selected ADB executable by checking its version."
 msgstr "التحقق من ملف ADB التنفيذي المحدد عبر فحص إصداره."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:249 src/a11yadbui/presentation/tabs/apps_tab.py:274
+#: src/a11yadbui/presentation/tabs/apps_tab.py:265 src/a11yadbui/presentation/tabs/apps_tab.py:313
 msgid "Version"
 msgstr "الإصدار"
 
@@ -3217,11 +3333,11 @@ msgstr "رمز الإصدار: {code}"
 msgid "Version: {version}"
 msgstr "الإصدار: {version}"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:326
+#: src/a11yadbui/presentation/tabs/apps_tab.py:368
 msgid "View application details"
 msgstr "عرض تفاصيل التطبيق"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:386
+#: src/a11yadbui/presentation/tabs/apps_tab.py:436
 msgid "View application details dialog."
 msgstr "عرض نافذة تفاصيل التطبيق."
 
@@ -3261,7 +3377,7 @@ msgstr "مستجدات البرنامج"
 msgid "When checked, automatically scroll to the latest log line."
 msgstr "عند التحديد، يتم التمرير تلقائياً إلى أحدث سطر في السجل."
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1465
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1599
 msgid "When checked, uninstalling a protected system app also tries stronger non-root commands such as removing or disabling it for the current user."
 msgstr "عند التحديد، ستتم تجربة أوامر أقوى بدون روت عند إزالة تطبيقات النظام المحمية مثل الإزالة أو التعطيل للمستخدم الحالي."
 
@@ -3349,7 +3465,7 @@ msgstr "[رمز الخروج: {code} | الحالة: {status} | الوقت: {tim
 msgid "e.g. 192.168.1.100"
 msgstr "مثال: 192.168.1.100"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1455
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1589
 msgid "system application"
 msgstr "تطبيق نظام"
 
@@ -3357,7 +3473,7 @@ msgstr "تطبيق نظام"
 msgid "unknown error"
 msgstr "خطأ غير معروف"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:1455
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1589
 msgid "user application"
 msgstr "تطبيق مستخدم"
 
@@ -3373,7 +3489,7 @@ msgstr "{message} {progress}%"
 msgid "{serial} (Active)"
 msgstr "{serial} (نشط)"
 
-#: src/a11yadbui/presentation/tabs/apps_tab.py:931
+#: src/a11yadbui/presentation/tabs/apps_tab.py:1058
 msgid "Showing {shown} of {total} application."
 msgid_plural "Showing {shown} of {total} applications."
 msgstr[0] "عرض {shown} من أصل {total} تطبيق."
