@@ -11,9 +11,11 @@ def test_inno_setup_script_structure() -> None:
 
     content = iss_file.read_text(encoding="utf-8")
 
+    from a11yadbui import __version__
+
     # 1. App metadata
     assert '#define MyAppName "A11yAdbUI"' in content
-    assert '#define MyAppVersion "1.0.0"' in content
+    assert f'#define MyAppVersion "{__version__}"' in content
     assert '#define MyAppURL "https://github.com/tecwindow/A11yAdbUI"' in content
     assert '#define MyPublisherURL "https://tecwindow.net"' in content
     assert "AppPublisherURL={#MyPublisherURL}" in content
