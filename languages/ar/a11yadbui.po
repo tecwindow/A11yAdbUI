@@ -61,7 +61,7 @@ msgstr "تثبيت (&I)"
 
 #: src/a11yadbui/presentation/dialogs/update_dialog.py:117 src/a11yadbui/presentation/dialogs/update_dialog.py:212 src/a11yadbui/presentation/tabs/settings_tab.py:685
 msgid "&Later"
-msgstr "لاحقاً (&L)"
+msgstr "لاحقًا (&L)"
 
 #: src/a11yadbui/presentation/windows/main_window.py:223
 msgid "&Logcat"
@@ -171,7 +171,7 @@ msgstr ""
 
 #: src/a11yadbui/core/errors/adb_error.py:71
 msgid "A newer version of this application is already installed. Android does not permit installing older versions without uninstalling first."
-msgstr "هناك إصدار أحدث من هذا التطبيق مثبت بالفعل. لا يسمح أندرويد بتثبيت إصدار أقدم دون إلغاء تثبيت الإصدار الحالي أولاً."
+msgstr "هناك إصدار أحدث من هذا التطبيق مثبت بالفعل. لا يسمح أندرويد بتثبيت إصدار أقدم دون إلغاء تثبيت الإصدار الحالي أولًا."
 
 #: src/a11yadbui/presentation/tabs/devices_tab.py:659 src/a11yadbui/presentation/tabs/devices_tab.py:714
 msgid "A wireless operation is already running."
@@ -267,7 +267,7 @@ msgstr "اكتشاف mDNS عبر ADB غير متاح: {details}"
 
 #: src/a11yadbui/application/managers/settings_manager.py:96
 msgid "ADB path cannot be empty."
-msgstr "لا يمكن أن يكون مسار ADB فارغاً."
+msgstr "لا يمكن أن يكون مسار ADB فارغًا."
 
 #: src/a11yadbui/application/managers/settings_manager.py:106
 msgid "ADB version ok"
@@ -391,7 +391,7 @@ msgstr "فشل نظام أندرويد في تحليل بيان الحزمة (Ma
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:1703 src/a11yadbui/presentation/tabs/screen_tab.py:397 src/a11yadbui/presentation/tabs/screen_tab.py:467 src/a11yadbui/presentation/tabs/shell_tab.py:494
 msgid "Another operation is currently running. Please wait."
-msgstr "هناك عملية أخرى قيد التنفيذ حالياً. يرجى الانتظار."
+msgstr "هناك عملية أخرى قيد التنفيذ حاليًا. يرجى الانتظار."
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:267
 msgid "App Data Size"
@@ -447,11 +447,11 @@ msgstr "سمة التطبيق"
 
 #: src/a11yadbui/application/managers/package_manager.py:903
 msgid "Application cache cleared for '{package_name}'."
-msgstr "تم مسح الذاكرة المؤقتة للتطبيق '{package_name}'."
+msgstr "تم محو ذاكرة التخزين المؤقت للتطبيق '{package_name}'."
 
 #: src/a11yadbui/application/managers/package_manager.py:871
 msgid "Application data cleared for '{package_name}'."
-msgstr "تم مسح بيانات التطبيق للحزمة '{package_name}'."
+msgstr "تم محو بيانات الحزمة '{package_name}'."
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:1516
 msgid "Application details are already loading."
@@ -487,9 +487,9 @@ msgid ""
 "\n"
 "This will permanently delete all databases, cache, preferences, and account files for this app."
 msgstr ""
-"هل أنت متأكد من رغبتك في مسح كافة بيانات '{name}' ({package})؟\n"
+"هل أنت متأكد من رغبتك في محو جميع بيانات '{name}' ({package})؟\n"
 "\n"
-"سيؤدي هذا إلى حذف كافة قواعد البيانات والذاكرة المؤقتة والتفضيلات وملفات الحسابات لهذا التطبيق نهائياً."
+"سيؤدي هذا إلى حذف جميع قواعد البيانات وذاكرة التخزين المؤقت والتفضيلات وملفات الحسابات لهذا التطبيق نهائيًا."
 
 #: installer/A11yAdbUI.iss:1
 msgid "Are you sure you want to completely remove A11yAdbUI and all of its components?"
@@ -527,7 +527,7 @@ msgstr "بدء تدفق مخرجات سجل النظام من الجهاز ال�
 
 #: src/a11yadbui/core/enums/settings_enums.py:53
 msgid "Bootloader / Fastboot"
-msgstr "محمل الإقلاع / Fastboot"
+msgstr "أداة تحميل التشغيل (Bootloader) / Fastboot"
 
 #: src/a11yadbui/presentation/tabs/settings_tab.py:190
 msgid "Browse ADB..."
@@ -563,7 +563,7 @@ msgstr "استعراض لاختيار ملف ADB التنفيذي"
 
 #: src/a11yadbui/presentation/tabs/settings_tab.py:342
 msgid "Buffer Si&ze (lines):"
-msgstr "سعة الذاكرة المؤقتة (أسطر) (&Z):"
+msgstr "سعة المخزن المؤقت (أسطر) (&Z):"
 
 #: src/a11yadbui/presentation/tabs/settings_tab.py:171
 msgid "Bundled / S&ystem PATH"
@@ -583,15 +583,15 @@ msgstr "إلغاء (&N)"
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:269
 msgid "Cache Size"
-msgstr "حجم الذاكرة المؤقتة"
+msgstr "حجم ذاكرة التخزين المؤقت"
 
 #: src/a11yadbui/presentation/dialogs/app_details_dialog.py:135
 msgid "Cache Size: {size}"
-msgstr "حجم الذاكرة المؤقتة: {size}"
+msgstr "حجم ذاكرة التخزين المؤقت: {size}"
 
 #: src/a11yadbui/core/models/package_info.py:86
 msgid "Cache: {size}"
-msgstr "المؤقتة: {size}"
+msgstr "ذاكرة التخزين المؤقت: {size}"
 
 #: src/a11yadbui/presentation/dialogs/apk_install_dialog.py:95 src/a11yadbui/presentation/tabs/apps_tab.py:347
 msgid "Cancel APK installation"
@@ -615,7 +615,7 @@ msgstr "إلغاء الأمر الجاري"
 
 #: src/a11yadbui/presentation/tabs/shell_tab.py:308
 msgid "Cancel the currently executing command."
-msgstr "إلغاء الأمر الجاري تنفيذه حالياً."
+msgstr "إلغاء الأمر الجاري تنفيذه حاليًا."
 
 #: src/a11yadbui/presentation/dialogs/confirmation_dialog.py:101
 msgid "Cancel this action and close the dialog."
@@ -647,7 +647,7 @@ msgstr "لا يمكن تثبيت ملفات APK الآن. انتظر حتى تن
 
 #: src/a11yadbui/application/managers/package_manager.py:1023
 msgid "Cannot launch '{package_name}': This package does not provide a launchable home-screen activity."
-msgstr "تعذر تشغيل '{package_name}': لا توفر هذه الحزمة نشاطاً قابلاً للتشغيل من الشاشة الرئيسية."
+msgstr "تعذر تشغيل '{package_name}': لا توفر هذه الحزمة نشاطًا قابلًا للتشغيل من الشاشة الرئيسية."
 
 #: src/a11yadbui/application/managers/logcat_manager.py:177
 msgid "Cannot start logcat: device is not connected or ready."
@@ -683,11 +683,11 @@ msgstr "جارٍ التقاط لقطة الشاشة..."
 
 #: src/a11yadbui/presentation/tabs/settings_tab.py:383
 msgid "Chec&k for updates automatically on startup"
-msgstr "التحقق من وجود تحديثات تلقائياً عند بدء التشغيل (&K)"
+msgstr "التحقق من وجود تحديثات تلقائيًا عند بدء التشغيل (&K)"
 
 #: src/a11yadbui/presentation/tabs/settings_tab.py:493
 msgid "Check GitHub for newer versions of A11yAdbUI."
-msgstr "التحقق من GitHub بحثاً عن إصدارات أحدث من A11yAdbUI."
+msgstr "التحقق من GitHub بحثًا عن إصدارات أحدث من A11yAdbUI."
 
 #: src/a11yadbui/presentation/tabs/settings_tab.py:847 src/a11yadbui/presentation/windows/main_window.py:470
 msgid "Check for Updates"
@@ -727,23 +727,23 @@ msgstr "مسح المخرجات (&O)"
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:377 src/a11yadbui/presentation/tabs/apps_tab.py:1183
 msgid "Clear Cache"
-msgstr "مسح الذاكرة المؤقتة"
+msgstr "محو ذاكرة التخزين المؤقت"
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:833
 msgid "Clear Cache Failed"
-msgstr "فشل مسح الذاكرة المؤقتة"
+msgstr "فشل محو ذاكرة التخزين المؤقت"
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:372 src/a11yadbui/presentation/tabs/apps_tab.py:1179
 msgid "Clear Da&ta"
-msgstr "مسح البيانات (&T)"
+msgstr "محو البيانات (&T)"
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:1547
 msgid "Clear Data"
-msgstr "مسح البيانات"
+msgstr "محو البيانات"
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:1545
 msgid "Clear Data - {name}"
-msgstr "مسح البيانات - {name}"
+msgstr "محو البيانات - {name}"
 
 #: src/a11yadbui/presentation/tabs/logcat_tab.py:127
 msgid "Clear L&ogs"
@@ -755,11 +755,11 @@ msgstr "مسح كافة النصوص في وحدة التحكم بالمخرجا
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:378
 msgid "Clear application cache"
-msgstr "مسح الذاكرة المؤقتة للتطبيق"
+msgstr "محو ذاكرة التخزين المؤقت للتطبيق"
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:373
 msgid "Clear application data"
-msgstr "مسح بيانات التطبيق"
+msgstr "محو بيانات التطبيق"
 
 #: src/a11yadbui/presentation/tabs/shell_tab.py:266
 msgid "Clear command input"
@@ -771,7 +771,7 @@ msgstr "مسح مخرجات وحدة التحكم"
 
 #: src/a11yadbui/presentation/tabs/logcat_tab.py:227
 msgid "Clear displayed logs and reset the in-memory buffer."
-msgstr "مسح السجلات المعروضة وإعادة تعيين الذاكرة المؤقتة."
+msgstr "مسح السجلات المعروضة وإعادة ضبط المخزن المؤقت."
 
 #: src/a11yadbui/presentation/tabs/logcat_tab.py:128
 msgid "Clear log output"
@@ -783,15 +783,15 @@ msgstr "مسح النص في مربع إدخال الأوامر. الاختصا�
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:1574
 msgid "Clearing cache for {name}..."
-msgstr "جارٍ مسح الذاكرة المؤقتة لـ {name}..."
+msgstr "جارٍ محو ذاكرة التخزين المؤقت لـ {name}..."
 
 #: src/a11yadbui/application/managers/package_manager.py:913
 msgid "Clearing cache only is not supported on this Android version (Android 14 or newer is required). Use Clear Data instead, or clear the cache from Android Settings."
-msgstr "مسح الذاكرة المؤقتة وحدها غير مدعوم على هذا الإصدار من أندرويد (يتطلب أندرويد 14 أو أحدث). استخدم مسح البيانات بدلًا من ذلك، أو امسح الذاكرة المؤقتة من إعدادات أندرويد."
+msgstr "محو ذاكرة التخزين المؤقت وحدها غير مدعوم في هذا الإصدار من Android (يتطلب Android 14 أو أحدث). استخدِم «محو البيانات» بدلًا من ذلك أو امحُ ذاكرة التخزين المؤقت من إعدادات Android."
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:1555
 msgid "Clearing data for {name}..."
-msgstr "جارٍ مسح بيانات {name}..."
+msgstr "جارٍ محو بيانات {name}..."
 
 #: src/a11yadbui/presentation/dialogs/app_details_dialog.py:86 src/a11yadbui/presentation/dialogs/qr_pair_dialog.py:178
 msgid "Close"
@@ -823,7 +823,7 @@ msgstr "وحدة تحكم مخرجات الأوامر"
 
 #: src/a11yadbui/application/managers/command_manager.py:87 src/a11yadbui/application/managers/command_manager.py:95
 msgid "Command cannot be empty."
-msgstr "لا يمكن أن يكون الأمر فارغاً."
+msgstr "لا يمكن أن يكون الأمر فارغًا."
 
 #: src/a11yadbui/presentation/tabs/shell_tab.py:424
 msgid "Command completed."
@@ -999,11 +999,11 @@ msgstr "حقوق النشر: {copyright}"
 
 #: src/a11yadbui/application/managers/package_manager.py:925
 msgid "Could not clear cache for '{package_name}'."
-msgstr "تعذّر مسح الذاكرة المؤقتة للتطبيق '{package_name}'."
+msgstr "تعذّر محو ذاكرة التخزين المؤقت للتطبيق '{package_name}'."
 
 #: src/a11yadbui/application/managers/package_manager.py:879
 msgid "Could not clear data for '{package_name}'."
-msgstr "تعذر مسح بيانات '{package_name}'."
+msgstr "تعذّر محو بيانات '{package_name}'."
 
 #: src/a11yadbui/application/managers/package_manager.py:1004
 msgid "Could not disable '{package_name}'."
@@ -1015,7 +1015,7 @@ msgstr "تعذر تفعيل '{package_name}'."
 
 #: src/a11yadbui/application/managers/package_manager.py:950
 msgid "Could not force stop '{package_name}'."
-msgstr "تعذر إيقاف '{package_name}' إجبارياً."
+msgstr "تعذر إيقاف '{package_name}' إجباريًا."
 
 #: src/a11yadbui/application/managers/package_manager.py:1040
 msgid "Could not launch '{package_name}'."
@@ -1031,15 +1031,15 @@ msgstr "تعذّر العثور على ملفات APK للتطبيق '{package_n
 
 #: src/a11yadbui/application/managers/package_manager.py:850
 msgid "Could not remove or disable '{package_name}'. This system package is protected by the device firmware and cannot be removed without root access."
-msgstr "تعذرت إزالة '{package_name}' أو تعطيلها. حزمة النظام هذه محمية من نظام الجهاز ولا يمكن إزالتها بدون صلاحيات الروت."
+msgstr "تعذّرت إزالة '{package_name}' أو تعطيلها. حزمة النظام هذه محمية من نظام الجهاز ولا يمكن إزالتها بدون وصول الجذر (Root)."
 
 #: src/a11yadbui/application/managers/package_manager.py:810
 msgid "Could not uninstall '{package_name}' due to system restrictions, so it was disabled for the current user instead."
-msgstr "تعذر إلغاء تثبيت '{package_name}' بسبب قيود النظام، لذا تم تعطيلها للمستخدم الحالي بدلاً من ذلك."
+msgstr "تعذر إلغاء تثبيت '{package_name}' بسبب قيود النظام، لذا تم تعطيلها للمستخدم الحالي بدلًا من ذلك."
 
 #: src/a11yadbui/application/managers/package_manager.py:833
 msgid "Could not uninstall '{package_name}' due to system restrictions, so it was hidden for the current user instead."
-msgstr "تعذر إلغاء تثبيت '{package_name}' بسبب قيود النظام، لذا تم إخفاؤها للمستخدم الحالي بدلاً من ذلك."
+msgstr "تعذر إلغاء تثبيت '{package_name}' بسبب قيود النظام، لذا تم إخفاؤها للمستخدم الحالي بدلًا من ذلك."
 
 #: src/a11yadbui/application/managers/package_manager.py:731
 msgid "Could not uninstall '{package_name}'."
@@ -1103,7 +1103,7 @@ msgstr "الافتراضي: مقاطع الفيديو"
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:443
 msgid "Deletes only temporary cache files for the selected application (requires Android 14 or newer)."
-msgstr "يحذف ملفات الذاكرة المؤقتة فقط للتطبيق المحدد (يتطلب أندرويد 14 أو أحدث)."
+msgstr "يحذف ملفات ذاكرة التخزين المؤقت فقط للتطبيق المحدد (يتطلب Android 14 أو أحدث)."
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:280
 msgid "Descending"
@@ -1397,11 +1397,11 @@ msgstr "خطأ في الاستعلام عن إصدار ADB: {error}"
 
 #: src/a11yadbui/application/managers/command_manager.py:247
 msgid "Error: Android Shell requires an active connected Android device. Please connect and select a device first."
-msgstr "خطأ: تتطلب طرفية أندرويد جهاز أندرويد متصلاً ونشطاً. يرجى توصيل واختيار جهاز أولاً."
+msgstr "خطأ: تتطلب طرفية أندرويد جهاز أندرويد متصلًا ونشطًا. يرجى توصيل واختيار جهاز أولًا."
 
 #: src/a11yadbui/application/managers/command_manager.py:176
 msgid "Error: Command '{command}' requires a connected Android device, but no active device is available or ready."
-msgstr "خطأ: يتطلب الأمر '{command}' جهاز أندرويد متصلاً، ولكن لا يوجد جهاز نشط متاح أو جاهز."
+msgstr "خطأ: يتطلب الأمر '{command}' جهاز أندرويد متصلًا، ولكن لا يوجد جهاز نشط متاح أو جاهز."
 
 #: src/a11yadbui/application/managers/command_manager.py:152
 msgid "Error: Command is empty."
@@ -1417,7 +1417,7 @@ msgstr "خطأ: مدير الأجهزة غير متاح."
 
 #: src/a11yadbui/presentation/tabs/devices_tab.py:459
 msgid "Error: Please connect and select an Android device first."
-msgstr "خطأ: يرجى توصيل جهاز أندرويد وتحديده أولاً."
+msgstr "خطأ: يرجى توصيل جهاز أندرويد وتحديده أولًا."
 
 #: src/a11yadbui/application/managers/command_manager.py:263
 msgid "Error: Shell chaining, redirection, or variables (|, ;, &, >, <, `, $) require Advanced Mode. Please enable Advanced Mode to execute compound commands."
@@ -1617,7 +1617,7 @@ msgstr "تصفية التطبيقات حسب مصدر التثبيت مثل مت
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:418
 msgid "Filter applications by total real size (requires A11yAdbUI Android Bridge with Usage Access permission)."
-msgstr "تصفية التطبيقات حسب الحجم الحقيقي الإجمالي (يتطلب A11yAdbUI Android Bridge مع صلاحية الوصول إلى الاستخدام)."
+msgstr "تصفية التطبيقات حسب الحجم الحقيقي الإجمالي (يتطلب A11yAdbUI Android Bridge مع إذن إمكانية الوصول إلى بيانات الاستخدام)."
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:410
 msgid "Filter between all, enabled, and disabled applications."
@@ -1665,11 +1665,11 @@ msgstr "إيقاف إجباري لعمليات التطبيق المحدد."
 
 #: src/a11yadbui/application/managers/package_manager.py:944
 msgid "Force stopped '{package_name}'."
-msgstr "تم إيقاف '{package_name}' إجبارياً."
+msgstr "تم إيقاف '{package_name}' إجباريًا."
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:1471
 msgid "Force stopping {name}..."
-msgstr "جارٍ إيقاف {name} إجبارياً..."
+msgstr "جارٍ إيقاف {name} إجباريًا..."
 
 #: src/a11yadbui/presentation/tabs/settings_tab.py:455
 msgid "Full path to the custom adb.exe or adb binary on disk. Changing the ADB path requires application restart to take effect."
@@ -1713,7 +1713,7 @@ msgstr "معمارية الجهاز المضيف: {architecture}"
 
 #: src/a11yadbui/application/managers/device_manager.py:260 src/a11yadbui/application/managers/device_manager.py:373
 msgid "Host/IP address cannot be empty."
-msgstr "لا يمكن أن يكون عنوان IP أو اسم المضيف فارغاً."
+msgstr "لا يمكن أن يكون عنوان IP أو اسم المضيف فارغًا."
 
 #: src/a11yadbui/core/enums/settings_enums.py:81 src/a11yadbui/presentation/tabs/logcat_tab.py:157 src/a11yadbui/presentation/tabs/settings_tab.py:362
 msgid "Info"
@@ -1861,7 +1861,7 @@ msgstr "تشغيل A11yAdbUI"
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:424
 msgid "Launch A11yAdbUI Android Bridge on the device so you can grant Usage Access in Android settings."
-msgstr "تشغيل A11yAdbUI Android Bridge على الجهاز لمنح صلاحية الوصول إلى الاستخدام من إعدادات أندرويد."
+msgstr "تشغيل A11yAdbUI Android Bridge على الجهاز لمنح إذن إمكانية الوصول إلى بيانات الاستخدام من إعدادات Android."
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:358
 msgid "Launch selected application"
@@ -2037,7 +2037,7 @@ msgstr "لم يتم العثور على ملف تنزيل متوافق مع نظ
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:569
 msgid "No connected Android device selected. Select an active device in the Devices tab."
-msgstr "لم يتم تحديد جهاز أندرويد متصل. حدد جهازاً نشطاً في تبويب الأجهزة."
+msgstr "لم يتم تحديد جهاز أندرويد متصل. حدد جهازًا نشطًا في تبويب الأجهزة."
 
 #: src/a11yadbui/presentation/tabs/shell_tab.py:222
 msgid "No device connected."
@@ -2045,7 +2045,7 @@ msgstr "لا يوجد جهاز متصل."
 
 #: src/a11yadbui/presentation/tabs/shell_tab.py:348
 msgid "No device connected. Android Shell requires an active connected device."
-msgstr "لا يوجد جهاز متصل. تتطلب طرفية أندرويد جهازاً متصلاً ونشطاً."
+msgstr "لا يوجد جهاز متصل. تتطلب طرفية أندرويد جهازًا متصلًا ونشطًا."
 
 #: src/a11yadbui/presentation/tabs/shell_tab.py:352
 msgid "No device connected. Only host ADB commands (devices, version, help, etc.) can be run."
@@ -2053,7 +2053,7 @@ msgstr "لا يوجد جهاز متصل. يمكن فقط تشغيل أوامر A
 
 #: src/a11yadbui/presentation/tabs/screen_tab.py:125 src/a11yadbui/presentation/tabs/screen_tab.py:234
 msgid "No device connected. Screen tools require an active Android device."
-msgstr "لا يوجد جهاز متصل. تتطلب أدوات الشاشة جهاز أندرويد نشطاً."
+msgstr "لا يوجد جهاز متصل. تتطلب أدوات الشاشة جهاز أندرويد نشطًا."
 
 #: src/a11yadbui/presentation/tabs/devices_tab.py:124
 msgid "No devices detected."
@@ -2077,7 +2077,7 @@ msgstr "غير متوفر"
 
 #: src/a11yadbui/presentation/tabs/devices_tab.py:169
 msgid "Note: Devices connected via USB cable are discovered automatically when USB Debugging is enabled on the device."
-msgstr "ملاحظة: يتم اكتشاف الأجهزة المتصلة عبر كابل USB تلقائياً عند تفعيل تصحيح أخطاء USB على الجهاز."
+msgstr "ملاحظة: يتم اكتشاف الأجهزة المتصلة عبر كابل USB تلقائيًا عند تفعيل تصحيح أخطاء USB على الجهاز."
 
 #: src/a11yadbui/presentation/dialogs/apk_install_dialog.py:116
 msgid "Number of processed APK files out of the total selected."
@@ -2093,7 +2093,7 @@ msgstr "عرض تثبيت التطبيق المرافق على الأجهزة ا
 
 #: src/a11yadbui/presentation/dialogs/qr_pair_dialog.py:134
 msgid "On your Android 11+ phone, open Developer options > Wireless debugging > Pair device with QR code, then scan the code below. Ensure both devices are on the same Wi-Fi network."
-msgstr "على هاتفك بنظام أندرويد 11+، افتح خيارات المطور > تصحيح الأخطاء اللاسلكي > إقران الجهاز باستخدام رمز استجابة سريعة، ثم امسح الرمز أدناه. تأكد من اتصال الجهازين بنفس شبكة Wi-Fi."
+msgstr "على هاتفك بنظام Android 11+، افتح خيارات المطوّرين > تصحيح الأخطاء اللاسلكي > إقران الجهاز باستخدام رمز استجابة سريعة، ثم امسح الرمز أدناه. تأكد من اتصال الجهازين بشبكة Wi-Fi نفسها."
 
 #: src/a11yadbui/presentation/tabs/settings_tab.py:675
 msgid ""
@@ -2259,11 +2259,11 @@ msgstr "الاقتران عبر رمز QR"
 
 #: src/a11yadbui/presentation/tabs/devices_tab.py:257
 msgid "Pair with an Android 11+ device using the 6-digit Wi-Fi pairing code displayed under Developer Options > Wireless Debugging > Pair device with pairing code."
-msgstr "الاقتران بجهاز أندرويد 11+ باستخدام رمز الاقتران المكون من 6 أرقام والمعروض في خيارات المطور > تصحيح الأخطاء اللاسلكي > اقتران الجهاز برمز الاقتران."
+msgstr "إقران بجهاز Android 11+ باستخدام رمز الإقران المكوّن من 6 أرقام والمعروض في خيارات المطوّرين > تصحيح الأخطاء اللاسلكي > إقران الجهاز باستخدام رمز الإقران."
 
 #: src/a11yadbui/application/managers/device_manager.py:652
 msgid "Paired with {target}. If the device does not connect automatically, ensure Wireless Debugging stays enabled or connect manually."
-msgstr "تم الاقتران بـ {target}. إذا لم يتصل الجهاز تلقائياً، فتأكد من بقاء تصحيح الأخطاء اللاسلكي مفعّلاً أو اتصل يدوياً."
+msgstr "تم الاقتران بـ {target}. إذا لم يتصل الجهاز تلقائيًا، فتأكد من بقاء تصحيح الأخطاء اللاسلكي مفعّلًا أو اتصل يدويًا."
 
 #: src/a11yadbui/application/managers/device_manager.py:625
 msgid "Paired with {target}. Waiting for connection..."
@@ -2387,7 +2387,7 @@ msgstr "إرشادات الاقتران عبر رمز QR (&I):"
 
 #: src/a11yadbui/presentation/dialogs/qr_pair_dialog.py:193
 msgid "QR code for Android wireless debugging. If you use a screen reader and cannot scan visually, close this dialog and use the 6-digit pairing code option in the Devices tab."
-msgstr "رمز QR لتصحيح الأخطاء اللاسلكي لأندرويد. إذا كنت تستخدم قارئ شاشة ولا يمكنك المسح بصرياً، فأغلق هذه النافذة واستخدم خيار رمز الاقتران المكون من 6 أرقام في تبويب الأجهزة."
+msgstr "رمز QR لتصحيح الأخطاء اللاسلكي لأندرويد. إذا كنت تستخدم قارئ شاشة ولا يمكنك المسح بصريًا، فأغلق هذه النافذة واستخدم خيار رمز الاقتران المكون من 6 أرقام في تبويب الأجهزة."
 
 #: src/a11yadbui/presentation/dialogs/qr_pair_dialog.py:297
 msgid "QR code pairing is already in progress."
@@ -2593,7 +2593,7 @@ msgstr "حفظ الإعدادات"
 
 #: src/a11yadbui/presentation/tabs/logcat_tab.py:228
 msgid "Save currently filtered logs to a text file."
-msgstr "حفظ السجلات المصفاة حالياً في ملف نصي."
+msgstr "حفظ السجلات المصفاة حاليًا في ملف نصي."
 
 #: src/a11yadbui/presentation/tabs/screen_tab.py:217
 msgid "Save the captured screenshot to a PNG file on your computer"
@@ -2733,7 +2733,7 @@ msgstr "اختيار الوجهة وبدء تسجيل شاشة جهاز أندر
 
 #: src/a11yadbui/presentation/tabs/settings_tab.py:482
 msgid "Select diagnostic logging verbosity level. Info is recommended for daily use; Debug provides full diagnostic traces."
-msgstr "اختر مستوى تفاصيل السجل التشخيصي. يُوصى بمستوى معلومات للاستخدام اليومي؛ ويوفر تصحيح الأخطاء تتبعاً تشخيصياً كاملاً."
+msgstr "اختر مستوى تفاصيل السجل التشخيصي. يُوصى بمستوى معلومات للاستخدام اليومي؛ ويوفر تصحيح الأخطاء تتبعًا تشخيصيًا كاملًا."
 
 #: src/a11yadbui/presentation/tabs/settings_tab.py:469
 msgid "Select folder for saved screen recordings."
@@ -2805,7 +2805,7 @@ msgstr "يعرض التقدم المباشر ونتائج كل تطبيق أثن
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:223
 msgid "Sideloaded / Manual"
-msgstr "تثبيت يدوي (Sideload)"
+msgstr "تثبيت خارجي / يدوي"
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:313
 msgid "Size"
@@ -3105,11 +3105,11 @@ msgstr "الملف المحدد تالف أو غير مكتمل أو ليس حز
 
 #: src/a11yadbui/application/managers/package_manager.py:342
 msgid "The selected path is not a valid file."
-msgstr "المسار المحدد ليس ملفاً صالحاً."
+msgstr "المسار المحدد ليس ملفًا صالحًا."
 
 #: src/a11yadbui/core/errors/adb_error.py:76
 msgid "The signature of the new APK does not match the signature of the installed version. Uninstall the existing version first or use a matching build."
-msgstr "توقيع حزمة APK الجديدة لا يتطابق مع توقيع الإصدار المثبت. قم بإلغاء تثبيت الإصدار الحالي أولاً أو استخدم بناءً متطابقاً."
+msgstr "توقيع حزمة APK الجديدة لا يتطابق مع توقيع الإصدار المثبت. قم بإلغاء تثبيت الإصدار الحالي أولًا أو استخدم بناءً متطابقًا."
 
 #: src/a11yadbui/infrastructure/updates/update_downloader.py:75
 msgid "The update download address is not trusted. Download cancelled."
@@ -3153,7 +3153,7 @@ msgstr "إصدار ADB هذا لا يدعم اكتشاف mDNS. يرجى تحدي
 
 #: src/a11yadbui/core/errors/adb_error.py:66
 msgid "This application requires a newer version of Android than what is installed on this device."
-msgstr "يتطلب هذا التطبيق إصداراً أحدث من أندرويد مقارنة بالإصدار المثبت على هذا الجهاز."
+msgstr "يتطلب هذا التطبيق إصدارًا أحدث من أندرويد مقارنة بالإصدار المثبت على هذا الجهاز."
 
 #: src/a11yadbui/core/errors/adb_error.py:86
 msgid "This application was built as a test-only package and cannot be installed normally."
@@ -3211,7 +3211,7 @@ msgstr "النوع"
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:408
 msgid "Type text to filter the applications table."
-msgstr "اكتب نصاً لتصفية جدول التطبيقات."
+msgstr "اكتب نصًا لتصفية جدول التطبيقات."
 
 #: src/a11yadbui/presentation/dialogs/app_details_dialog.py:125
 msgid "Type: {type}"
@@ -3319,7 +3319,7 @@ msgstr "تحديث التطبيق المرافق"
 
 #: src/a11yadbui/application/managers/bridge_manager.py:128
 msgid "Usage Access permission is not granted to A11yAdbUI Android Bridge. Open the companion app on your device and grant Usage Access in Android Settings to view real app sizes and data (this permission is never granted via ADB)."
-msgstr "صلاحية الوصول إلى الاستخدام غير ممنوحة لتطبيق A11yAdbUI Android Bridge. افتح التطبيق المرافق على هاتفك وامنحه صلاحية الوصول إلى الاستخدام من إعدادات أندرويد لعرض الأحجام الحقيقية والبيانات (لا تُمنح هذه الصلاحية عبر ADB)."
+msgstr "إذن إمكانية الوصول إلى بيانات الاستخدام غير ممنوح لتطبيق A11yAdbUI Android Bridge. افتح التطبيق المرافق على جهازك وامنحه إذن إمكانية الوصول إلى بيانات الاستخدام من إعدادات Android لعرض الأحجام الحقيقية والبيانات (لا يُمنح هذا الإذن عبر ADB)."
 
 #: src/a11yadbui/presentation/windows/main_window.py:288
 msgid "Use Left and Right arrow keys or Control Tab to switch between application sections."
@@ -3407,15 +3407,15 @@ msgstr "مستجدات البرنامج"
 
 #: src/a11yadbui/presentation/tabs/logcat_tab.py:229
 msgid "When checked, automatically scroll to the latest log line."
-msgstr "عند التحديد، يتم التمرير تلقائياً إلى أحدث سطر في السجل."
+msgstr "عند التحديد، يتم التمرير تلقائيًا إلى أحدث سطر في السجل."
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:1653
 msgid "When checked, uninstalling a protected system app also tries stronger non-root commands such as removing or disabling it for the current user."
-msgstr "عند التحديد، ستتم تجربة أوامر أقوى بدون روت عند إزالة تطبيقات النظام المحمية مثل الإزالة أو التعطيل للمستخدم الحالي."
+msgstr "عند التحديد، ستتم تجربة أوامر أقوى بدون وصول الجذر (Root) عند إلغاء تثبيت تطبيقات النظام المحمية مثل الإزالة أو التعطيل للمستخدم الحالي."
 
 #: src/a11yadbui/presentation/tabs/settings_tab.py:474
 msgid "When enabled, buttons and inputs provide extended guidance descriptions for screen readers. Requires application restart."
-msgstr "عند التفعيل، توفر الأزرار وحقول الإدخال أوصافاً إرشادية موسعة لقارئات الشاشة. تتطلب إعادة تشغيل التطبيق."
+msgstr "عند التفعيل، توفر الأزرار وحقول الإدخال أوصافًا إرشادية موسعة لقارئات الشاشة. تتطلب إعادة تشغيل التطبيق."
 
 #: src/a11yadbui/presentation/tabs/settings_tab.py:490
 msgid "When enabled, the application checks for new releases on startup."
