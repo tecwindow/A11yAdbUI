@@ -8,22 +8,22 @@
     },
     "downloads": {
       "windows": {
-        "installed": "https://github.com/tecwindow/A11yAdbUI/releases/download/1.0.0/A11yAdbUI_Windows_Installer_v1.0.0.exe",
-        "installed_hash": "sha256:9c049f9305ada595cee1409459fa5f56fe8d92fb03ef711eb807ed601d8d44a7",
-        "portable": "https://github.com/tecwindow/A11yAdbUI/releases/download/1.0.0/A11yAdbUI_Windows_Portable_v1.0.0.zip",
-        "portable_hash": "sha256:4e98250b424703cb29eb6bf63500a811c8a581f753d49a7e0d1e8db143a11054"
+        "installed": "https://github.com/tecwindow/A11yAdbUI/releases/download/1.1.0/A11yAdbUI_Windows_Installer_v1.1.0.exe",
+        "installed_hash": "sha256:543ca7c227817990c978cc92fb5d758d89fe0e988ec6b9555c6eb0c70e81858e",
+        "portable": "https://github.com/tecwindow/A11yAdbUI/releases/download/1.1.0/A11yAdbUI_Windows_Portable_v1.1.0.zip",
+        "portable_hash": "sha256:6f96992cb287743a89805ba460e9ee8b17018e86b74cc720b9213dd4abfbbfe6"
       },
       "darwin": {
-        "installed": "https://github.com/tecwindow/A11yAdbUI/releases/download/1.0.0/A11yAdbUI_macOS_Installer_v1.0.0.dmg",
-        "installed_hash": "sha256:b8fd05cb538043b873c84207fd29be759c3650001cb405806f7985810cc403a8",
-        "portable": "https://github.com/tecwindow/A11yAdbUI/releases/download/1.0.0/A11yAdbUI_macOS_Portable_v1.0.0.zip",
-        "portable_hash": "sha256:b5e46604860e9ba1c29daa27feb208e9fcf37af4d716b597571e63243ba108e0"
+        "installed": "https://github.com/tecwindow/A11yAdbUI/releases/download/1.1.0/A11yAdbUI_macOS_Installer_v1.1.0.dmg",
+        "installed_hash": "sha256:7448189a519d11c8de9d01126bdeab7054252f629d4f8fb9a5b5b62a658764bf",
+        "portable": "https://github.com/tecwindow/A11yAdbUI/releases/download/1.1.0/A11yAdbUI_macOS_Portable_v1.1.0.zip",
+        "portable_hash": "sha256:f1f51a88453205c487d7da5f4dbf663426bde637d05e2ef155a10024e5acba07"
       },
       "linux": {
-        "installed": "https://github.com/tecwindow/A11yAdbUI/releases/download/1.0.0/A11yAdbUI_Linux_Installer_v1.0.0.deb",
-        "installed_hash": "sha256:5c1e7d5bd300ce9f07e472472902d52921a55b0ef2a8443d9b2e38b5ca530fbe",
-        "portable": "https://github.com/tecwindow/A11yAdbUI/releases/download/1.0.0/A11yAdbUI_Linux_Portable_v1.0.0.tar.gz",
-        "portable_hash": "sha256:f436f4aa2fa9d9dc54722f851635a4baf414533c31e60b745e1a90d61e4a24a9"
+        "installed": "https://github.com/tecwindow/A11yAdbUI/releases/download/1.1.0/A11yAdbUI_Linux_Installer_v1.1.0.deb",
+        "installed_hash": "sha256:7e827243c24c11c805bef32e8b06594d9f2c168180b6d79515690d256d34c7c5",
+        "portable": "https://github.com/tecwindow/A11yAdbUI/releases/download/1.1.0/A11yAdbUI_Linux_Portable_v1.1.0.tar.gz",
+        "portable_hash": "sha256:7eb83a918bc4e154d46bf389c28b9a79460451aee83273f4ddb3171be8ddd246"
       }
     }
   }
