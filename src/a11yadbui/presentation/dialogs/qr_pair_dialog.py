@@ -265,7 +265,7 @@ class QrPairDialog(QDialog):
             operation = self.operation_manager.create_operation(
                 type=OP_WIRELESS_QR_PAIR,
                 cancellable=True,
-                message=_("Waiting for phone to scan QR code..."),
+                message=_("Waiting for phone to scan the QR code..."),
                 exclusive=False,
             )
             token = (

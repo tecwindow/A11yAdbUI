@@ -3281,7 +3281,7 @@ msgstr "Unknown State"
 msgid "Unknown connection failure."
 msgstr "Unknown connection failure."
 
-#: src/a11yadbui/application/managers/package_manager.py:472 src/a11yadbui/presentation/tabs/apps_tab.py:733 src/a11yadbui/presentation/tabs/logcat_tab.py:335 src/a11yadbui/presentation/windows/main_window.py:403
+#: src/a11yadbui/application/managers/device_manager.py:517 src/a11yadbui/application/managers/package_manager.py:472 src/a11yadbui/presentation/tabs/apps_tab.py:733 src/a11yadbui/presentation/tabs/logcat_tab.py:335 src/a11yadbui/presentation/windows/main_window.py:403
 msgid "Unknown error"
 msgstr "Unknown error"
 
@@ -3389,11 +3389,7 @@ msgstr "View, stream, filter, and export real-time Android device logs."
 msgid "Visit A11yAdbUI website"
 msgstr "Visit A11yAdbUI website"
 
-#: src/a11yadbui/presentation/dialogs/qr_pair_dialog.py:268
-msgid "Waiting for phone to scan QR code..."
-msgstr "Waiting for phone to scan QR code..."
-
-#: src/a11yadbui/application/managers/device_manager.py:580 src/a11yadbui/presentation/dialogs/qr_pair_dialog.py:220
+#: src/a11yadbui/application/managers/device_manager.py:580 src/a11yadbui/presentation/dialogs/qr_pair_dialog.py:220 src/a11yadbui/presentation/dialogs/qr_pair_dialog.py:268
 msgid "Waiting for phone to scan the QR code..."
 msgstr "Waiting for phone to scan the QR code..."
 
@@ -3500,10 +3496,6 @@ msgstr "e.g. 192.168.1.100"
 #: src/a11yadbui/presentation/tabs/apps_tab.py:1643
 msgid "system application"
 msgstr "system application"
-
-#: src/a11yadbui/application/managers/device_manager.py:517
-msgid "unknown error"
-msgstr "unknown error"
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:1643
 msgid "user application"

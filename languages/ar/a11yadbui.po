@@ -203,7 +203,7 @@ msgstr "وحدة أوامر ADB (&M)"
 
 #: src/a11yadbui/core/enums/command_mode.py:18 src/a11yadbui/presentation/tabs/shell_tab.py:374
 msgid "ADB Command Console"
-msgstr "وحدة تحكم أوامر ADB"
+msgstr "وحدة أوامر ADB"
 
 #: src/a11yadbui/presentation/tabs/shell_tab.py:198
 msgid "ADB Command Console mode"
@@ -571,7 +571,7 @@ msgstr "مضمّن / مسار النظام PATH (&Y)"
 
 #: src/a11yadbui/core/enums/settings_enums.py:19 src/a11yadbui/presentation/tabs/about_tab.py:222
 msgid "Bundled / System PATH"
-msgstr "مضمن / مسار النظام PATH"
+msgstr "مضمّن / مسار النظام PATH"
 
 #: src/a11yadbui/presentation/dialogs/apk_install_dialog.py:100 src/a11yadbui/presentation/dialogs/qr_pair_dialog.py:177
 msgid "C&lose"
@@ -2483,7 +2483,7 @@ msgstr "الاسترداد (Recovery)"
 
 #: src/a11yadbui/presentation/tabs/devices_tab.py:132
 msgid "Refresh Devices"
-msgstr "تحديث قائمة الأجهزة"
+msgstr "تحديث الأجهزة"
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:195
 msgid "Refresh applications list"
@@ -3281,7 +3281,7 @@ msgstr "حالة غير معروفة"
 msgid "Unknown connection failure."
 msgstr "فشل اتصال غير معروف."
 
-#: src/a11yadbui/application/managers/package_manager.py:472 src/a11yadbui/presentation/tabs/apps_tab.py:733 src/a11yadbui/presentation/tabs/logcat_tab.py:335 src/a11yadbui/presentation/windows/main_window.py:403
+#: src/a11yadbui/application/managers/device_manager.py:517 src/a11yadbui/application/managers/package_manager.py:472 src/a11yadbui/presentation/tabs/apps_tab.py:733 src/a11yadbui/presentation/tabs/logcat_tab.py:335 src/a11yadbui/presentation/windows/main_window.py:403
 msgid "Unknown error"
 msgstr "خطأ غير معروف"
 
@@ -3389,11 +3389,7 @@ msgstr "عرض وتدفق وتصفية وتصدير سجلات أجهزة أند
 msgid "Visit A11yAdbUI website"
 msgstr "زيارة موقع A11yAdbUI"
 
-#: src/a11yadbui/presentation/dialogs/qr_pair_dialog.py:268
-msgid "Waiting for phone to scan QR code..."
-msgstr "جارٍ انتظار مسح الهاتف لرمز QR..."
-
-#: src/a11yadbui/application/managers/device_manager.py:580 src/a11yadbui/presentation/dialogs/qr_pair_dialog.py:220
+#: src/a11yadbui/application/managers/device_manager.py:580 src/a11yadbui/presentation/dialogs/qr_pair_dialog.py:220 src/a11yadbui/presentation/dialogs/qr_pair_dialog.py:268
 msgid "Waiting for phone to scan the QR code..."
 msgstr "جارٍ انتظار مسح الهاتف لرمز QR..."
 
@@ -3500,10 +3496,6 @@ msgstr "مثال: 192.168.1.100"
 #: src/a11yadbui/presentation/tabs/apps_tab.py:1643
 msgid "system application"
 msgstr "تطبيق نظام"
-
-#: src/a11yadbui/application/managers/device_manager.py:517
-msgid "unknown error"
-msgstr "خطأ غير معروف"
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:1643
 msgid "user application"

@@ -514,7 +514,7 @@ class DeviceManager:
         return (
             False,
             _("ADB mDNS discovery is unavailable: {details}").format(
-                details=combined or _("unknown error")
+                details=combined or _("Unknown error")
             ),
         )
 

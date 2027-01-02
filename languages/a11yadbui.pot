@@ -3246,7 +3246,7 @@ msgstr ""
 msgid "Unknown connection failure."
 msgstr ""
 
-#: src/a11yadbui/application/managers/package_manager.py:472 src/a11yadbui/presentation/tabs/apps_tab.py:733 src/a11yadbui/presentation/tabs/logcat_tab.py:335 src/a11yadbui/presentation/windows/main_window.py:403
+#: src/a11yadbui/application/managers/device_manager.py:517 src/a11yadbui/application/managers/package_manager.py:472 src/a11yadbui/presentation/tabs/apps_tab.py:733 src/a11yadbui/presentation/tabs/logcat_tab.py:335 src/a11yadbui/presentation/windows/main_window.py:403
 msgid "Unknown error"
 msgstr ""
 
@@ -3354,11 +3354,7 @@ msgstr ""
 msgid "Visit A11yAdbUI website"
 msgstr ""
 
-#: src/a11yadbui/presentation/dialogs/qr_pair_dialog.py:268
-msgid "Waiting for phone to scan QR code..."
-msgstr ""
-
-#: src/a11yadbui/application/managers/device_manager.py:580 src/a11yadbui/presentation/dialogs/qr_pair_dialog.py:220
+#: src/a11yadbui/application/managers/device_manager.py:580 src/a11yadbui/presentation/dialogs/qr_pair_dialog.py:220 src/a11yadbui/presentation/dialogs/qr_pair_dialog.py:268
 msgid "Waiting for phone to scan the QR code..."
 msgstr ""
 
@@ -3458,10 +3454,6 @@ msgstr ""
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:1643
 msgid "system application"
-msgstr ""
-
-#: src/a11yadbui/application/managers/device_manager.py:517
-msgid "unknown error"
 msgstr ""
 
 #: src/a11yadbui/presentation/tabs/apps_tab.py:1643
