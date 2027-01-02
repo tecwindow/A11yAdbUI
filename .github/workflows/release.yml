@@ -108,6 +108,17 @@ jobs:
               sys.exit("The bundled companion APK does not match bridge.json.")
           EOF
 
+      - name: Fetch latest Android SDK platform-tools (ADB)
+        shell: bash
+        run: |
+          python scripts/fetch_platform_tools.py
+          if [ -f "platform-tools/adb.exe" ]; then
+            ./platform-tools/adb.exe version
+          else
+            chmod +x platform-tools/adb
+            ./platform-tools/adb version
+          fi
+
       - name: Generate HTML documentation
         shell: bash
         run: python scripts/build_docs.py
@@ -116,6 +127,14 @@ jobs:
         shell: bash
         run: |
           python setup.py build_exe
+
+      - name: Verify bundled ADB is present in build output
+        shell: bash
+        run: |
+          if [ ! -f "dist/A11yAdbUI/platform-tools/adb.exe" ] && [ ! -f "dist/A11yAdbUI/platform-tools/adb" ]; then
+            echo "Bundled ADB binary missing from dist/A11yAdbUI/platform-tools/" >&2
+            exit 1
+          fi
 
       # ==========================================
       # WINDOWS: Installer (.exe) & Portable (.zip)
@@ -153,6 +172,9 @@ jobs:
           mkdir -p macos_bundle/A11yAdbUI.app/Contents/Resources
           cp -R dist/A11yAdbUI/* macos_bundle/A11yAdbUI.app/Contents/MacOS/
           chmod +x macos_bundle/A11yAdbUI.app/Contents/MacOS/A11yAdbUI
+          if [ -f "macos_bundle/A11yAdbUI.app/Contents/MacOS/platform-tools/adb" ]; then
+              chmod +x macos_bundle/A11yAdbUI.app/Contents/MacOS/platform-tools/adb
+          fi
           if [ -f "resources/icons/a11yadbui.icns" ]; then
               cp resources/icons/a11yadbui.icns macos_bundle/A11yAdbUI.app/Contents/Resources/a11yadbui.icns
           fi
@@ -212,6 +234,9 @@ jobs:
           
           cp -r dist/A11yAdbUI/* deb_package/opt/A11yAdbUI/
           chmod +x deb_package/opt/A11yAdbUI/A11yAdbUI
+          if [ -f "deb_package/opt/A11yAdbUI/platform-tools/adb" ]; then
+              chmod +x deb_package/opt/A11yAdbUI/platform-tools/adb
+          fi
           if [ -f "resources/icons/a11yadbui.png" ]; then
               cp resources/icons/a11yadbui.png deb_package/usr/share/icons/hicolor/256x256/apps/a11yadbui.png
           fi

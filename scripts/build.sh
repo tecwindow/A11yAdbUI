@@ -81,6 +81,14 @@ echo "Generating HTML documentation from Markdown ..."
 echo "========================================================"
 "$VENV_DIR/bin/python" "$REPO_ROOT/scripts/build_docs.py"
 
+# Ensure latest Android SDK platform-tools (ADB) are available for bundling
+if [ ! -f "$REPO_ROOT/platform-tools/adb" ]; then
+    echo "========================================================"
+    echo "Fetching latest Android SDK platform-tools (ADB) ..."
+    echo "========================================================"
+    "$VENV_DIR/bin/python" "$REPO_ROOT/scripts/fetch_platform_tools.py"
+fi
+
 echo "========================================================"
 echo "Building A11yAdbUI standalone distribution with cx-Freeze"
 echo "========================================================"
@@ -112,6 +120,16 @@ fi
 if [ ! -f "$REPO_ROOT/dist/A11yAdbUI/languages/ar/language.json" ]; then
     echo "[ERROR] Distribution missing required language files: dist/A11yAdbUI/languages/ar/language.json"
     exit 1
+fi
+
+# Bundle platform-tools into distribution output and preserve executable bit
+if [ -f "$REPO_ROOT/platform-tools/adb" ]; then
+    if [ ! -f "$REPO_ROOT/dist/A11yAdbUI/platform-tools/adb" ]; then
+        echo "[INFO] Bundling platform-tools into distribution output ..."
+        mkdir -p "$REPO_ROOT/dist/A11yAdbUI/platform-tools"
+        cp -R "$REPO_ROOT/platform-tools/"* "$REPO_ROOT/dist/A11yAdbUI/platform-tools/"
+    fi
+    chmod +x "$REPO_ROOT/dist/A11yAdbUI/platform-tools/adb"
 fi
 
 echo "========================================================"

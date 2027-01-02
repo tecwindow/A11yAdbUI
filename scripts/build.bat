@@ -105,6 +105,19 @@ if errorlevel 1 (
     exit /b 1
 )
 
+:: Ensure latest Android SDK platform-tools (ADB) are available for bundling
+if not exist "%REPO_ROOT%\platform-tools\adb.exe" (
+    echo ========================================================
+    echo Fetching latest Android SDK platform-tools (ADB) ...
+    echo ========================================================
+    "%VENV_DIR%\Scripts\python.exe" "%REPO_ROOT%\scripts\fetch_platform_tools.py" --platform windows
+    if errorlevel 1 (
+        echo [ERROR] Failed to download Android SDK platform-tools.
+        popd
+        exit /b 1
+    )
+)
+
 echo ========================================================
 echo Building A11yAdbUI standalone distribution with cx-Freeze
 echo ========================================================
