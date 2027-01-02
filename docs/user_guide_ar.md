@@ -96,36 +96,36 @@
 
 يتوفر البرنامج بصيغ متعددة جاهزة لتناسب كافة أنظمة التشغيل المكتبية المدعومة:
 
-#### 🪟 حزم نظام Windows:
+#### حزم نظام Windows:
 1. **ملف التثبيت التلقائي (Installer Setup)**:
-   - قم بتنزيل ملف `A11yAdbUI_Windows_Installer_v1.0.0.exe` وتشغيله.
+   - قم بتنزيل ملف `A11yAdbUI_Windows_Installer_v1.1.0.exe` وتشغيله.
    - يتيح لك معالج التثبيت اختيار لغة التثبيت (العربية أو الإنجليزية)، وإنشاء اختصار على سطح المكتب وفي قائمة ابدأ.
 2. **عبر مدير حزم ويندوز (WinGet)**:
    ```bash
    winget install --id=tecwindow.A11yAdbUI -e
    ```
 3. **النسخة المحمولة (Portable Zip)**:
-   - قم بتنزيل ملف الأرشيف المضغوط `A11yAdbUI_Windows_Portable_v1.0.0.zip`.
+   - قم بتنزيل ملف الأرشيف المضغوط `A11yAdbUI_Windows_Portable_v1.1.0.zip`.
    - استخرج محتويات الملف في أي مجلد وشغّل `A11yAdbUI.exe` مباشرة دون تثبيت.
 
-#### 🐧 حزم أنظمة Linux:
+#### حزم أنظمة Linux:
 1. **حزمة التثبيت لديبيان وأوبونتو (Debian / Ubuntu Package)**:
-   - قم بتنزيل ملف `A11yAdbUI_Linux_Installer_v1.0.0.deb` وتثبيته عبر مركز البرامج أو عبر الطرفية:
+   - قم بتنزيل ملف `A11yAdbUI_Linux_Installer_v1.1.0.deb` وتثبيته عبر مركز البرامج أو عبر الطرفية:
      ```bash
-     sudo dpkg -i A11yAdbUI_Linux_Installer_v1.0.0.deb
+     sudo dpkg -i A11yAdbUI_Linux_Installer_v1.1.0.deb
      ```
 2. **الأرشيف المحمول (Portable Tarball)**:
-   - قم بتنزيل ملف الأرشيف `A11yAdbUI_Linux_Portable_v1.0.0.tar.gz` وفك ضغطه وتشغيل البرنامج:
+   - قم بتنزيل ملف الأرشيف `A11yAdbUI_Linux_Portable_v1.1.0.tar.gz` وفك ضغطه وتشغيل البرنامج:
      ```bash
-     tar -xzf A11yAdbUI_Linux_Portable_v1.0.0.tar.gz
+     tar -xzf A11yAdbUI_Linux_Portable_v1.1.0.tar.gz
      cd A11yAdbUI && ./A11yAdbUI
      ```
 
-#### 🍏 حزم نظام macOS:
+#### حزم نظام macOS:
 1. **صورة القرص (Apple Disk Image)**:
-   - قم بتنزيل ملف `A11yAdbUI_macOS_Installer_v1.0.0.dmg` وفتحه وسحب أيقونة البرنامج إلى مجلد التطبيقات (Applications).
+   - قم بتنزيل ملف `A11yAdbUI_macOS_Installer_v1.1.0.dmg` وفتحه وسحب أيقونة البرنامج إلى مجلد التطبيقات (Applications).
 2. **النسخة المحمولة (Portable Zip)**:
-   - قم بتنزيل ملف `A11yAdbUI_macOS_Portable_v1.0.0.zip` وفك ضغطه وتشغيله مباشرة.
+   - قم بتنزيل ملف `A11yAdbUI_macOS_Portable_v1.1.0.zip` وفك ضغطه وتشغيله مباشرة.
 
 ### متطلبات التشغيل وأداة ADB {#system-requirements-adb}
 
@@ -136,8 +136,8 @@
 - **إعدادات الهاتف المحمول**:
   - يجب تفعيل **خيارات المطور (Developer Options)** على جهاز الأندرويد (بالنقر 7 مرات على رقم الإصدار داخل الإعدادات > حول الهاتف).
   - يجب تفعيل خيار **تصحيح أخطاء USB (USB Debugging)**.
-- **إعداد أداة ADB في النظام (مطلوب في v1.0.0)**:
-  - **أداة ADB (`platform-tools`) غير مدمجة في v1.0.0.** ثبّت أحدث إصدار لنظامك عبر الخطوات التالية، ومن المخطط دمجها داخل الأداة لكل نظام في إصدار قادم.
+- **إعداد أداة ADB في النظام (مطلوب في v1.1.0)**:
+  - **أداة ADB (`platform-tools`) غير مدمجة في v1.1.0.** ثبّت أحدث إصدار لنظامك عبر الخطوات التالية، ومن المخطط دمجها داخل الأداة لكل نظام في إصدار قادم.
   - **على Windows**: ثبّتها عبر WinGet بالأمر `winget install --id Google.PlatformTools -e`، أو حمّل أحدث حزمة ZIP من [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) وفك ضغطها (مثلًا في `C:\platform-tools` أو بجانب `A11yAdbUI.exe`) وأضفها إلى `PATH` أو اختر `adb.exe` من الإعدادات.
   - **على macOS**: ثبّتها عبر Homebrew بالأمر `brew install --cask android-platform-tools`، أو حمّل أحدث حزمة macOS من صفحة Google وأضفها إلى `PATH` أو اختر `adb` من الإعدادات.
   - **على Linux**: يُفضل تثبيتها من مدير حزم التوزيعة لديك (أو تحميل أحدث حزمة رسمية من Google):
@@ -416,7 +416,7 @@
 - **على macOS**: تأكد من السماح باتصال ملحقات الـ USB من إعدادات النظام (System Settings > Privacy & Security > Allow accessories to connect).
 
 ### 3. أداة ADB غير موجودة أو تظهر رسالة خطأ بالمسار؟
-- توجه إلى [تبويب الإعدادات](#settings-tab) وتأكد من تحديد خيار الاكتشاف التلقائي، أو اضغط استعراض وحدد مسار ملف `adb`. (في v1.0.0 ليست ADB مدمجة؛ ومن المخطط دمجها لكل نظام في إصدار قادم.)
+- توجه إلى [تبويب الإعدادات](#settings-tab) وتأكد من تحديد خيار الاكتشاف التلقائي، أو اضغط استعراض وحدد مسار ملف `adb`. (في v1.1.0 ليست ADB مدمجة؛ ومن المخطط دمجها لكل نظام في إصدار قادم.)
 - **على Windows**: شغّل `winget install --id Google.PlatformTools -e`، أو نزّل أحدث حزمة من موقع مطوري أندرويد وضع مجلد `platform-tools` بجوار ملف البرنامج.
 - **على Linux**: ثبت أداة ADB عبر مدير الحزم:
   ```bash

@@ -1,12 +1,12 @@
 # A11yAdbUI: واجهة رسومية ميسرة وسلسة لإدارة أجهزة أندرويد عبر ADB
 
-🌐 **اللغة:** **العربية** | [الإنجليزية](README.md)
+**اللغة:** **العربية** | [الإنجليزية](README.md)
 
 ![الواجهة الرئيسية لبرنامج A11yAdbUI](docs/screenshots/01_devices_tab.png)
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
-[![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-green.svg)](https://github.com/tecwindow/A11yAdbUI/releases)
+[![Version 1.1.0](https://img.shields.io/badge/version-1.1.0-green.svg)](https://github.com/tecwindow/A11yAdbUI/releases)
 
 ---
 
@@ -43,13 +43,13 @@
 
 ### ميزات مستهدفة في الإصدار القادم (خارطة الطريق)
 
-الميزات التالية **غير متوفرة في الإصدار v1.0.0** ومُدرجة كأهداف للإصدارات القادمة:
+الميزات التالية **غير متوفرة في الإصدار v1.1.0** ومُدرجة كأهداف للإصدارات القادمة:
 
 - **استخراج ملفات APK**: سحب حزم التطبيقات المثبتة وحفظها مباشرة على الحاسوب.
 - **سحب وإفلات ملفات APK**: إسقاط ملفات `.apk` مباشرة داخل تبويب التطبيقات لتثبيتها.
 - **خيارات تثبيت APK متقدمة**: السماح بالرجوع لإصدار أقدم (`-d`) ومنح صلاحيات التشغيل تلقائيًا (`-g`).
 - **معاينة لقطة الشاشة ونسخها للحافظة**: معاينة مرئية ونسخ فوري إلى الحافظة من داخل تبويب الشاشة.
-- **دمج أداة ADB (`platform-tools`) لكل نظام**: تضمين أحدث نسخة رسمية من `platform-tools` داخل حزمة كل نظام تشغيل تلقائيًا (في v1.0.0 يلزم تثبيتها منفصلًا — راجع [تثبيت أداة ADB](#installing-adb)).
+- **دمج أداة ADB (`platform-tools`) لكل نظام**: تضمين أحدث نسخة رسمية من `platform-tools` داخل حزمة كل نظام تشغيل تلقائيًا (في v1.1.0 يلزم تثبيتها منفصلًا — راجع [تثبيت أداة ADB](#installing-adb)).
 - **توسيع ميزات الجسر المرافق (`A11yAdbUI Android Bridge`)**: الاستفادة من إمكانات أوسع مثل تفاصيل التطبيق المتقدمة وفحص الصلاحيات والتخزين المؤقت المشروط للأيقونات.
 
 ---
@@ -74,7 +74,7 @@
 
 ## تثبيت أداة ADB {#installing-adb}
 
-> **ملاحظة للإصدار v1.0.0:** أداة Android Debug Bridge (`ADB` / `platform-tools`) **غير مدمجة** داخل حزم الإصدار الأول v1.0.0. يرجى تثبيت أحدث إصدار مخصص لنظام التشغيل لديك باستخدام الخطوات أدناه. ومن المخطط دمج `platform-tools` مباشرة داخل الأداة لكل نظام في إصدار قادم.
+> **ملاحظة للإصدار v1.1.0:** أداة Android Debug Bridge (`ADB` / `platform-tools`) **غير مدمجة** داخل حزم الإصدار v1.1.0. يرجى تثبيت أحدث إصدار مخصص لنظام التشغيل لديك باستخدام الخطوات أدناه. ومن المخطط دمج `platform-tools` مباشرة داخل الأداة لكل نظام في إصدار قادم.
 
 ### Windows
 - **عبر WinGet (الطريقة الموصى بها)**:
@@ -116,28 +116,28 @@ adb version
 
 يمكنكم تحميل أحدث إصدار من برنامج A11yAdbUI لمختلف أنظمة التشغيل عبر صفحة الإصدارات في GitHub:
 
-[![تحميل A11yAdbUI](https://img.shields.io/badge/Download-A11yAdbUI_v1.0.0-0969da?style=for-the-badge&logo=github)](https://github.com/tecwindow/A11yAdbUI/releases)
+[![تحميل A11yAdbUI](https://img.shields.io/badge/Download-A11yAdbUI_v1.1.0-0969da?style=for-the-badge&logo=github)](https://github.com/tecwindow/A11yAdbUI/releases)
 
 ### خيارات التنزيل حسب نظام التشغيل:
 
-#### 🪟 نظام Windows:
-- **ملف التثبيت التلقائي (Installer Setup)**: تنزيل ملف `A11yAdbUI_Windows_Installer_v1.0.0.exe` وتشغيله لتثبيت البرنامج مع إنشاء اختصارات سطح المكتب وقائمة ابدأ.
+#### نظام Windows:
+- **ملف التثبيت التلقائي (Installer Setup)**: تنزيل ملف `A11yAdbUI_Windows_Installer_v1.1.0.exe` وتشغيله لتثبيت البرنامج مع إنشاء اختصارات سطح المكتب وقائمة ابدأ.
 - **عبر مدير حزم ويندوز (WinGet)**:
   ```bash
   winget install --id=tecwindow.A11yAdbUI -e
   ```
-- **النسخة المحمولة (Portable)**: تنزيل ملف `A11yAdbUI_Windows_Portable_v1.0.0.zip` وفك ضغطه والتشغيل المباشر لملف `A11yAdbUI.exe`.
+- **النسخة المحمولة (Portable)**: تنزيل ملف `A11yAdbUI_Windows_Portable_v1.1.0.zip` وفك ضغطه والتشغيل المباشر لملف `A11yAdbUI.exe`.
 
-#### 🐧 أنظمة Linux:
-- **حزمة التثبيت لديبيان وأوبونتو (Debian / Ubuntu Package)**: تنزيل ملف `A11yAdbUI_Linux_Installer_v1.0.0.deb` وتثبيته عبر:
+#### أنظمة Linux:
+- **حزمة التثبيت لديبيان وأوبونتو (Debian / Ubuntu Package)**: تنزيل ملف `A11yAdbUI_Linux_Installer_v1.1.0.deb` وتثبيته عبر:
   ```bash
-  sudo dpkg -i A11yAdbUI_Linux_Installer_v1.0.0.deb
+  sudo dpkg -i A11yAdbUI_Linux_Installer_v1.1.0.deb
   ```
-- **النسخة المحمولة (Portable Archive)**: تنزيل ملف الأرشيف `A11yAdbUI_Linux_Portable_v1.0.0.tar.gz` وفك ضغطه وتشغيل الملف التنفيذي `A11yAdbUI`.
+- **النسخة المحمولة (Portable Archive)**: تنزيل ملف الأرشيف `A11yAdbUI_Linux_Portable_v1.1.0.tar.gz` وفك ضغطه وتشغيل الملف التنفيذي `A11yAdbUI`.
 
-#### 🍏 نظام macOS:
-- **صورة القرص (Apple Disk Image)**: تنزيل ملف `A11yAdbUI_macOS_Installer_v1.0.0.dmg` وفتح الملف وسحب البرنامج إلى مجلد التطبيقات (Applications).
-- **النسخة المحمولة (Portable)**: تنزيل أرشيف `A11yAdbUI_macOS_Portable_v1.0.0.zip` وفك ضغطه وتشغيل البرنامج مباشرة.
+#### نظام macOS:
+- **صورة القرص (Apple Disk Image)**: تنزيل ملف `A11yAdbUI_macOS_Installer_v1.1.0.dmg` وفتح الملف وسحب البرنامج إلى مجلد التطبيقات (Applications).
+- **النسخة المحمولة (Portable)**: تنزيل أرشيف `A11yAdbUI_macOS_Portable_v1.1.0.zip` وفك ضغطه وتشغيل البرنامج مباشرة.
 
 ---
 
@@ -230,8 +230,8 @@ adb version
 
 للاطلاع على الشرح الكامل لجميع خصائص البرنامج وطرق استخدامه مع لوحة المفاتيح وقارئات الشاشة:
 
-- 📖 **[دليل الاستخدام الشامل](docs/user_guide_ar.md)**
-- 📋 **[مستجدات الإصدار وما الجديد](docs/whats_new_ar.md)**
+- **[دليل الاستخدام الشامل](docs/user_guide_ar.md)**
+- **[مستجدات الإصدار وما الجديد](docs/whats_new_ar.md)**
 
 ---
 

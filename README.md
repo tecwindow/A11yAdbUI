@@ -1,12 +1,12 @@
 # A11yAdbUI: Accessible Desktop GUI for Android Debug Bridge (ADB)
 
-🌐 **Language:** **English** | [Arabic](README-ar.md)
+**Language:** **English** | [Arabic](README-ar.md)
 
 ![A11yAdbUI Main Window](docs/screenshots/01_devices_tab.png)
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
-[![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-green.svg)](https://github.com/tecwindow/A11yAdbUI/releases)
+[![Version 1.1.0](https://img.shields.io/badge/version-1.1.0-green.svg)](https://github.com/tecwindow/A11yAdbUI/releases)
 
 ---
 
@@ -40,13 +40,13 @@ A11yAdbUI provides a complete toolkit for managing and interacting with Android 
 
 ### Planned for Next Release (Roadmap)
 
-The following features are **not yet included in v1.0.0** and are targeted for upcoming releases:
+The following features are **not yet included in v1.1.0** and are targeted for upcoming releases:
 
 - **APK Extraction**: Pull installed APK packages directly to your computer.
 - **Drag-and-Drop APK Installation**: Drag `.apk` files directly onto the Apps tab to install them.
 - **Advanced APK Install Flags**: Optional flags such as allow downgrade (`-d`) and automatically grant runtime permissions (`-g`).
 - **Screenshot Preview & Clipboard Copy**: Visual preview and one-click clipboard copy directly inside the Screen tab.
-- **Per-Platform Bundled ADB (`platform-tools`)**: Ship ADB directly inside each OS release package (v1.0.0 requires installing ADB separately — see [Installing ADB](#installing-adb) below).
+- **Per-Platform Bundled ADB (`platform-tools`)**: Ship ADB directly inside each OS release package (v1.1.0 requires installing ADB separately — see [Installing ADB](#installing-adb) below).
 - **Expanded Android Bridge Capabilities**: Deeper integration with companion app endpoints (such as detailed app metadata, permissions inspection, and conditional icon caching).
 
 ---
@@ -71,7 +71,7 @@ A11yAdbUI bundles an optional, lightweight, open-source companion app—**A11yAd
 
 ## Installing ADB {#installing-adb}
 
-> **Note for v1.0.0:** Android Debug Bridge (`ADB` / `platform-tools`) is **not bundled** inside the v1.0.0 release packages. Please install the latest version for your operating system below. Bundling platform-specific `platform-tools` directly inside A11yAdbUI is planned for a future release.
+> **Note for v1.1.0:** Android Debug Bridge (`ADB` / `platform-tools`) is **not bundled** inside the v1.1.0 release packages. Please install the latest version for your operating system below. Bundling platform-specific `platform-tools` directly inside A11yAdbUI is planned for a future release.
 
 ### Windows
 - **Using WinGet (recommended)**:
@@ -113,28 +113,28 @@ adb version
 
 Download the latest release for your operating system from GitHub Releases:
 
-[![Download A11yAdbUI](https://img.shields.io/badge/Download-A11yAdbUI_v1.0.0-0969da?style=for-the-badge&logo=github)](https://github.com/tecwindow/A11yAdbUI/releases)
+[![Download A11yAdbUI](https://img.shields.io/badge/Download-A11yAdbUI_v1.1.0-0969da?style=for-the-badge&logo=github)](https://github.com/tecwindow/A11yAdbUI/releases)
 
 ### Packages by Operating System
 
-#### 🪟 Windows
-- **Installer Setup**: Download and run `A11yAdbUI_Windows_Installer_v1.0.0.exe` to install A11yAdbUI with Start Menu and optional Desktop shortcuts.
+#### Windows
+- **Installer Setup**: Download and run `A11yAdbUI_Windows_Installer_v1.1.0.exe` to install A11yAdbUI with Start Menu and optional Desktop shortcuts.
 - **Windows Package Manager (WinGet)**:
   ```bash
   winget install --id=tecwindow.A11yAdbUI -e
   ```
-- **Portable Archive**: Download `A11yAdbUI_Windows_Portable_v1.0.0.zip`, extract it, and run `A11yAdbUI.exe` directly.
+- **Portable Archive**: Download `A11yAdbUI_Windows_Portable_v1.1.0.zip`, extract it, and run `A11yAdbUI.exe` directly.
 
-#### 🐧 Linux
-- **Debian / Ubuntu Package**: Download `A11yAdbUI_Linux_Installer_v1.0.0.deb` and install via:
+#### Linux
+- **Debian / Ubuntu Package**: Download `A11yAdbUI_Linux_Installer_v1.1.0.deb` and install via:
   ```bash
-  sudo dpkg -i A11yAdbUI_Linux_Installer_v1.0.0.deb
+  sudo dpkg -i A11yAdbUI_Linux_Installer_v1.1.0.deb
   ```
-- **Portable Archive**: Download `A11yAdbUI_Linux_Portable_v1.0.0.tar.gz`, extract it, and run the `A11yAdbUI` binary.
+- **Portable Archive**: Download `A11yAdbUI_Linux_Portable_v1.1.0.tar.gz`, extract it, and run the `A11yAdbUI` binary.
 
-#### 🍏 macOS
-- **Apple Disk Image**: Download `A11yAdbUI_macOS_Installer_v1.0.0.dmg`, open it, and drag A11yAdbUI into your `Applications` folder.
-- **Portable Archive**: Download `A11yAdbUI_macOS_Portable_v1.0.0.zip`, extract it, and launch the application directly.
+#### macOS
+- **Apple Disk Image**: Download `A11yAdbUI_macOS_Installer_v1.1.0.dmg`, open it, and drag A11yAdbUI into your `Applications` folder.
+- **Portable Archive**: Download `A11yAdbUI_macOS_Portable_v1.1.0.zip`, extract it, and launch the application directly.
 
 ---
 
@@ -225,8 +225,8 @@ Download the latest release for your operating system from GitHub Releases:
 
 For detailed instructions on every feature, keyboard shortcut, and screen reader workflow:
 
-- 📖 **[Comprehensive User Guide](docs/user_guide_en.md)**
-- 📋 **[What's New](docs/whats_new_en.md)**
+- **[Comprehensive User Guide](docs/user_guide_en.md)**
+- **[What's New](docs/whats_new_en.md)**
 
 ---
 

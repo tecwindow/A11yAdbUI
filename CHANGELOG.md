@@ -4,7 +4,7 @@ All notable changes to **A11yAdbUI** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] — Planned for Next Release
+## [Unreleased]
 
 ### Planned
 - APK extraction directly from connected devices to the computer.
@@ -13,6 +13,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - In-tab screenshot preview and clipboard copy.
 - Bundled per-platform Android SDK `platform-tools` (`ADB`) inside release packages.
 - Expanded integration with the optional `A11yAdbUI Android Bridge` companion app (app details, permissions inspection, conditional icon caching).
+
+## [1.1.0] - 2027-01-02
+
+### Added
+- Application icon and desktop branding across Windows (`.ico`), Linux (`.png`), and macOS (`.icns` / `.app` bundle).
+- Bundled **A11yAdbUI Android Bridge v1.1.0** companion APK (`version_code` 2) with updated launcher icon and runtime reliability fixes.
+- `CHANGELOG.md` and `SECURITY.md` documentation files.
+
+### Changed
+- Improved the release workflow with a lint, type-check, and test gate, bilingual release notes, Linux package dependencies, and macOS `.app` bundle packaging.
+- Updated documentation to align with shipped features, repository links under `tecwindow`, and simplified formatting without emojis.
+- Documented the command console timeout (2 minutes) and output cap in the English and Arabic user guides.
 
 ### Fixed
 - Unplugging a device no longer stalls device monitoring (and, behind it, the window) while a Logcat stream is shutting down.
@@ -25,6 +37,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The companion-app request timeout now outlasts the device's own, so a late answer can no longer be mistaken for a corrupted stream and drop a healthy connection.
 - The Apps tab now explains why application names and icons are missing when the companion app fails to start, instead of silently showing raw package ids.
 - The command console's scrollback is capped, so a command with very large output no longer freezes the window and floods screen readers.
+- Verified bundled Android Bridge APK hash, protocol frame bounds, and system app filtering.
+- Fixed HTML documentation generation (`</tbody>` tag, italic parsing, and Markdown fallback).
+
+### Notes
+- Android Debug Bridge (`ADB` / `platform-tools`) is **not bundled** in 1.1.0; see [Installing ADB](README.md#installing-adb) for per-platform installation instructions.
 
 ## [1.0.0] - 2026-12-14
 

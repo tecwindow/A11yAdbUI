@@ -5,7 +5,7 @@
 ; The release pipeline passes the real version with /DMyAppVersion=<version>
 ; (taken from a11yadbui.__version__). The value below is only a local fallback.
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.0"
+  #define MyAppVersion "1.1.0"
 #endif
 #define MyAppPublisher "tecwindow"
 #define MyAppCopyright "Copyright (C) 2026 tecwindow & A11yAdbUI Contributors"

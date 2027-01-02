@@ -1,5 +1,26 @@
 # What's New in A11yAdbUI {#whats-new-title}
 
+## Version 1.1.0 {#v1-1-0}
+
+This release focuses on stability and performance fixes, an updated Android Bridge companion app, a new application icon across platforms, and simpler documentation.
+
+We recommend installing this update for the latest improvements.
+
+- Added the A11yAdbUI application icon across Windows, Linux, and macOS.
+- Updated the bundled A11yAdbUI Android Bridge companion APK to version 1.1.0 with its new icon and runtime stability fixes.
+- Fixed a stall where unplugging a device could block device monitoring and the window while shutting down Logcat.
+- Added a two-minute timeout, output truncation, and a scrollback cap to the ADB command console so runaway commands cannot exhaust memory or flood screen readers.
+- Fixed timed-out processes so they no longer wait indefinitely on pipes held by detached child processes.
+- Improved responsiveness in the Apps and Logcat search filters by coalescing rapid typing instead of rebuilding the view on every keystroke.
+- Freed the application-state lock during device discovery, published lifecycle events after committing state, and bounded discovery time.
+- Bounded stopping screen recording during shutdown and removed the device-wide fallback signal.
+- Increased the companion-app request timeout to outlast the device timeout and added a clear explanation in the Apps tab when the companion app fails to start.
+- Added verification for the bundled companion APK hash, protocol frame bounds, and system app filtering.
+- Fixed HTML documentation generation issues, documented the command console limits in the user guide, and simplified the presentation without emojis.
+- Improved the release workflow with lint, type-check, and test gates, and updated repository links to `tecwindow`.
+
+Note: ADB (`platform-tools`) is still not bundled in 1.1.0; install it separately using the instructions in the User Guide.
+
 ## Version 1.0.0 (Initial Official Release) {#v1-0-0}
 
 We are pleased to introduce the first official, stable release of **A11yAdbUI**; an accessible, open-source graphical user interface for the Android Debug Bridge (ADB).

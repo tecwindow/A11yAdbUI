@@ -96,35 +96,35 @@ You can always download the latest release of A11yAdbUI for your operating syste
 
 A11yAdbUI is available in both installable and portable packages across supported desktop operating systems:
 
-#### 🪟 Windows Packages
-1. **Setup Installer (`A11yAdbUI_Windows_Installer_v1.0.0.exe`)**:
+#### Windows Packages
+1. **Setup Installer (`A11yAdbUI_Windows_Installer_v1.1.0.exe`)**:
    - Run the setup wizard to install A11yAdbUI on your computer.
    - Supports language selection, desktop shortcut creation, and Start Menu integration.
 2. **Windows Package Manager (WinGet)**:
    ```bash
    winget install --id=tecwindow.A11yAdbUI -e
    ```
-3. **Portable ZIP Archive (`A11yAdbUI_Windows_Portable_v1.0.0.zip`)**:
+3. **Portable ZIP Archive (`A11yAdbUI_Windows_Portable_v1.1.0.zip`)**:
    - Extract the ZIP archive into any folder on your PC (or a USB flash drive).
    - Run `A11yAdbUI.exe` directly without installation or system modifications.
 
-#### 🐧 Linux Packages
-1. **Debian / Ubuntu Package (`A11yAdbUI_Linux_Installer_v1.0.0.deb`)**:
+#### Linux Packages
+1. **Debian / Ubuntu Package (`A11yAdbUI_Linux_Installer_v1.1.0.deb`)**:
    - Install using your graphical software installer or via terminal:
      ```bash
-     sudo dpkg -i A11yAdbUI_Linux_Installer_v1.0.0.deb
+     sudo dpkg -i A11yAdbUI_Linux_Installer_v1.1.0.deb
      ```
-2. **Portable Tarball Archive (`A11yAdbUI_Linux_Portable_v1.0.0.tar.gz`)**:
+2. **Portable Tarball Archive (`A11yAdbUI_Linux_Portable_v1.1.0.tar.gz`)**:
    - Extract the archive to any directory and execute the `A11yAdbUI` binary:
      ```bash
-     tar -xzf A11yAdbUI_Linux_Portable_v1.0.0.tar.gz
+     tar -xzf A11yAdbUI_Linux_Portable_v1.1.0.tar.gz
      cd A11yAdbUI && ./A11yAdbUI
      ```
 
-#### 🍏 macOS Packages
-1. **Apple Disk Image (`A11yAdbUI_macOS_Installer_v1.0.0.dmg`)**:
+#### macOS Packages
+1. **Apple Disk Image (`A11yAdbUI_macOS_Installer_v1.1.0.dmg`)**:
    - Open the `.dmg` image and drag A11yAdbUI to your Applications folder.
-2. **Portable ZIP Archive (`A11yAdbUI_macOS_Portable_v1.0.0.zip`)**:
+2. **Portable ZIP Archive (`A11yAdbUI_macOS_Portable_v1.1.0.zip`)**:
    - Unzip anywhere and launch the application directly.
 
 ### System Requirements and ADB {#system-requirements-adb}
@@ -136,8 +136,8 @@ A11yAdbUI is available in both installable and portable packages across supporte
 - **Android Device Setup**:
   - Enable **Developer Options** on your Android device (tap Build Number 7 times in Settings > About Phone).
   - Enable **USB Debugging** in Developer Options.
-- **ADB Executable Setup (Required in v1.0.0)**:
-  - **ADB (`platform-tools`) is not bundled in v1.0.0.** Install the latest version for your platform below. Bundling `platform-tools` per OS is planned for a future release.
+- **ADB Executable Setup (Required in v1.1.0)**:
+  - **ADB (`platform-tools`) is not bundled in v1.1.0.** Install the latest version for your platform below. Bundling `platform-tools` per OS is planned for a future release.
   - **Windows**: Install via WinGet (`winget install --id Google.PlatformTools -e`), or download the latest ZIP from [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools), extract it (e.g. to `C:\platform-tools` or next to `A11yAdbUI.exe`), and add it to `PATH` or select `adb.exe` in Settings.
   - **macOS**: Install via Homebrew (`brew install --cask android-platform-tools`), or download the latest macOS ZIP from Google's Platform-Tools page and add it to `PATH` or select `adb` in Settings.
   - **Linux**: Install via your package manager (`sudo apt update && sudo apt install adb android-sdk-platform-tools-common` on Debian/Ubuntu, `sudo dnf install android-tools` on Fedora, `sudo pacman -S android-tools` on Arch), or download the latest upstream Linux ZIP from Google's Platform-Tools page and select `adb` in Settings.
@@ -391,7 +391,7 @@ A11yAdbUI includes a secure update system:
 - **macOS**: Ensure you have granted any necessary USB accessory connection permissions in macOS System Settings.
 
 ### 3. ADB executable not found?
-- Open the [Settings Tab](#settings-tab) and verify your ADB path settings. (In v1.0.0, ADB is not bundled; per-platform bundling is planned for a future release.)
+- Open the [Settings Tab](#settings-tab) and verify your ADB path settings. (In v1.1.0, ADB is not bundled; per-platform bundling is planned for a future release.)
 - **Windows**: Run `winget install --id Google.PlatformTools -e`, or download Google's official Android SDK Platform-Tools and extract it into `platform-tools` next to `A11yAdbUI.exe` (or add it to `PATH`).
 - **Linux**: Install ADB via your package manager:
   ```bash

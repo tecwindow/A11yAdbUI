@@ -1,7 +1,7 @@
 {
-  "version_name": "1.0",
-  "version_code": 1,
+  "version_name": "1.1.0",
+  "version_code": 2,
   "signing": "release",
-  "sha256": "e31fe53866d099d3a932259b1242184885a09d5bac37224c444438759b1a593a",
-  "source_commit": "9c77864d03208dcd9ee99ef1ba6f80e84a668189"
+  "sha256": "a4a7d30611db4c785461d1553edc61684a3c80b064030dff35f0c6d2945a0e44",
+  "source_commit": "9e05f1ba94f1278db49b34b3dce73cbdbb74b4c1"
 }
