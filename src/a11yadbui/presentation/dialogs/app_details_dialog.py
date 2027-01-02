@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from a11yadbui.core.models.package_info import PackageInfo
+from a11yadbui.core.models.package_info import PackageInfo, format_byte_size
 from a11yadbui.localization import _
 from a11yadbui.presentation.accessibility import announce, apply_accessible_descriptions
 from a11yadbui.presentation.widgets import AccessibleTextEditReadOnly
@@ -125,6 +125,14 @@ class AppDetailsDialog(QDialog):
             _("Type: {type}").format(type=p.app_type_label),
             _("Status: {status}").format(status=p.state_label),
         ]
+        if p.total_bytes is not None:
+            lines.append(_("Total Size: {size}").format(size=format_byte_size(p.total_bytes)))
+            if p.app_bytes is not None:
+                lines.append(_("App Size: {size}").format(size=format_byte_size(p.app_bytes)))
+            if p.data_bytes is not None:
+                lines.append(_("Data Size: {size}").format(size=format_byte_size(p.data_bytes)))
+            if p.cache_bytes is not None:
+                lines.append(_("Cache Size: {size}").format(size=format_byte_size(p.cache_bytes)))
         return "\n".join(lines)
 
     def copy_information(self) -> None:

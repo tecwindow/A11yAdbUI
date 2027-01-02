@@ -14,6 +14,7 @@ from a11yadbui.core.models.bridge import (
     BRIDGE_MIN_SDK,
     BRIDGE_PACKAGE,
     BridgeApp,
+    BridgeSizeStatus,
     BridgeState,
     BundledBridge,
 )
@@ -47,6 +48,8 @@ class BridgeManager:
         self.icon_cache = icon_cache
         self.bundled = bundled
         self._last_error: str | None = None
+        self._size_status: BridgeSizeStatus = BridgeSizeStatus.UNKNOWN
+        self._size_message: str | None = None
 
     def get_state(self, serial: str) -> BridgeState:
         """Report whether the companion app is installed and up to date."""
@@ -97,14 +100,54 @@ class BridgeManager:
         """
         return self._last_error
 
+    @property
+    def size_status(self) -> BridgeSizeStatus:
+        """Availability state of real application size data from the last listing."""
+        return self._size_status
+
+    @property
+    def size_message(self) -> str | None:
+        """Localized explanation when real app sizes are unavailable."""
+        return self._size_message
+
+    def mark_bridge_unavailable(self) -> None:
+        """Record that the companion app is not installed or disabled on the active device."""
+        self._size_status = BridgeSizeStatus.BRIDGE_NOT_INSTALLED
+        self._size_message = _(
+            "Real app sizes require the optional A11yAdbUI Android Bridge companion app. "
+            "Install it from the Devices tab to view and filter by app size and data. "
+            "All other features continue to work normally."
+        )
+
+    def _update_size_status(self, usage_stats_granted: bool | None) -> None:
+        if usage_stats_granted is True:
+            self._size_status = BridgeSizeStatus.AVAILABLE
+            self._size_message = None
+        elif usage_stats_granted is False:
+            self._size_status = BridgeSizeStatus.PERMISSION_REQUIRED
+            self._size_message = _(
+                "Usage Access permission is not granted to A11yAdbUI Android Bridge. "
+                "Open the companion app on your device and grant Usage Access in Android "
+                "Settings to view real app sizes and data (this permission is never granted "
+                "via ADB)."
+            )
+        else:
+            self._size_status = BridgeSizeStatus.BRIDGE_OUTDATED
+            self._size_message = _(
+                "This version of A11yAdbUI Android Bridge does not report real app sizes. "
+                "Update the companion app from the Devices tab to enable size sorting and "
+                "filtering."
+            )
+
     def get_apps(self, serial: str) -> list[BridgeApp]:
         """Fetch app names, starting the companion app if needed. Returns [] on failure."""
         try:
-            apps = self._fetch_apps(serial)
+            apps, usage_granted = self._fetch_apps_with_size_status(serial)
         except BridgeError as e:
             logger.info("Companion app on %s is not answering: %s", serial, e)
         else:
             self._last_error = None
+            self._update_size_status(usage_granted)
             return apps
 
         if not self._start_service(serial) or not self.wait_until_ready(serial, START_TIMEOUT):
@@ -114,17 +157,22 @@ class BridgeManager:
                 "unavailable. Open A11yAdbUI Bridge on the device once and allow its "
                 "notification, then refresh."
             )
+            self._size_status = BridgeSizeStatus.BRIDGE_NOT_INSTALLED
+            self._size_message = self._last_error
             return []
         try:
-            apps = self._fetch_apps(serial)
+            apps, usage_granted = self._fetch_apps_with_size_status(serial)
         except BridgeError as e:
             logger.warning("Could not read apps from the companion app on %s: %s", serial, e)
             self._last_error = _(
                 "The companion app stopped answering, so application names and icons are "
                 "unavailable. Details: {error}"
             ).format(error=e)
+            self._size_status = BridgeSizeStatus.BRIDGE_NOT_INSTALLED
+            self._size_message = self._last_error
             return []
         self._last_error = None
+        self._update_size_status(usage_granted)
         return apps
 
     def load_icons(
@@ -189,8 +237,15 @@ class BridgeManager:
                 on_icons(batch)
 
     def _fetch_apps(self, serial: str) -> list[BridgeApp]:
+        apps, _usage_granted = self._fetch_apps_with_size_status(serial)
+        return apps
+
+    def _fetch_apps_with_size_status(self, serial: str) -> tuple[list[BridgeApp], bool | None]:
         with self._connection(serial) as connection:
-            return connection.get_apps()
+            apps = connection.get_apps()
+            raw_usage = getattr(connection, "last_usage_stats_granted", None)
+            usage_granted = raw_usage if isinstance(raw_usage, bool) else None
+            return apps, usage_granted
 
     def _start_service(self, serial: str) -> bool:
         """Start the companion app without showing it on the device's screen."""

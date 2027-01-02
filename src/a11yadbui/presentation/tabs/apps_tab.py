@@ -39,6 +39,7 @@ from a11yadbui.core.events.event import (
     OperationStartedEvent,
 )
 from a11yadbui.core.events.event_bus import EventBus
+from a11yadbui.core.models.bridge import BridgeSizeStatus
 from a11yadbui.core.models.device import Device
 from a11yadbui.core.models.package_info import (
     ApkInstallItemResult,
@@ -57,6 +58,7 @@ from a11yadbui.presentation.dialogs.app_details_dialog import AppDetailsDialog
 from a11yadbui.presentation.dialogs.confirmation_dialog import ConfirmationDialog
 from a11yadbui.presentation.helpers.background import (
     OP_APP_ICONS,
+    OP_BRIDGE_OPEN,
     OP_PACKAGE_DETAILS,
     run_in_background,
 )
@@ -238,6 +240,20 @@ class AppsTab(QWidget):
         launchable_label.setBuddy(self.launchable_combo)
         sort_filter_layout.addWidget(self.launchable_combo)
 
+        size_label = QLabel(_("Size:"), self)
+        sort_filter_layout.addWidget(size_label)
+
+        self.size_combo = QComboBox(self)
+        self.size_combo.addItem(_("All Sizes"), "all")
+        self.size_combo.addItem(_("Under 50 MB"), "under_50mb")
+        self.size_combo.addItem(_("50 MB to 200 MB"), "50_to_200mb")
+        self.size_combo.addItem(_("200 MB to 1 GB"), "200mb_to_1gb")
+        self.size_combo.addItem(_("Over 1 GB"), "over_1gb")
+        self.size_combo.setAccessibleName(_("Filter application size"))
+        self.size_combo.currentIndexChanged.connect(self._on_size_control_changed)
+        size_label.setBuddy(self.size_combo)
+        sort_filter_layout.addWidget(self.size_combo)
+
         sort_label = QLabel(_("Sort by:"), self)
         sort_filter_layout.addWidget(sort_label)
 
@@ -247,8 +263,12 @@ class AppsTab(QWidget):
         self.sort_combo.addItem(_("Type"), "type")
         self.sort_combo.addItem(_("Status"), "status")
         self.sort_combo.addItem(_("Version"), "version")
+        self.sort_combo.addItem(_("Total Size"), "total_size")
+        self.sort_combo.addItem(_("App Data Size"), "data_size")
+        self.sort_combo.addItem(_("APK Size"), "app_size")
+        self.sort_combo.addItem(_("Cache Size"), "cache_size")
         self.sort_combo.setAccessibleName(_("Sort applications by"))
-        self.sort_combo.currentIndexChanged.connect(self._apply_filter)
+        self.sort_combo.currentIndexChanged.connect(self._on_size_control_changed)
         sort_label.setBuddy(self.sort_combo)
         sort_filter_layout.addWidget(self.sort_combo)
 
@@ -266,12 +286,31 @@ class AppsTab(QWidget):
         sort_filter_layout.addStretch()
         layout.addLayout(sort_filter_layout)
 
+        # Non-blocking notice for real app size availability (bridge / Usage Access)
+        size_notice_layout = QHBoxLayout()
+        size_notice_layout.setSpacing(8)
+
+        self.size_notice_label = QLabel("", self)
+        self.size_notice_label.setTextFormat(Qt.TextFormat.PlainText)
+        self.size_notice_label.setWordWrap(True)
+        self.size_notice_label.setAccessibleName(_("App size availability notice"))
+        self.size_notice_label.setVisible(False)
+        size_notice_layout.addWidget(self.size_notice_label, stretch=1)
+
+        self.open_bridge_btn = QPushButton(_("Open Bridge App"), self)
+        self.open_bridge_btn.setAccessibleName(_("Open A11yAdbUI Android Bridge on device"))
+        self.open_bridge_btn.setVisible(False)
+        self.open_bridge_btn.clicked.connect(self._on_open_bridge_clicked)
+        size_notice_layout.addWidget(self.open_bridge_btn)
+
+        layout.addLayout(size_notice_layout)
+
         # Applications Table
         self.table = AccessibleTableWidget(self)
-        self.table.setColumnCount(4)
+        self.table.setColumnCount(5)
         self.table.setIconSize(QSize(24, 24))
         self.table.setHorizontalHeaderLabels(
-            [_("Application / Package"), _("Type"), _("Status"), _("Version")]
+            [_("Application / Package"), _("Type"), _("Status"), _("Version"), _("Size")]
         )
         self.table.set_accessible_name(_("Installed Android Applications"))
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
@@ -283,6 +322,9 @@ class AppsTab(QWidget):
         )
         self.table.horizontalHeader().setSectionResizeMode(
             3, QHeaderView.ResizeMode.ResizeToContents
+        )
+        self.table.horizontalHeader().setSectionResizeMode(
+            4, QHeaderView.ResizeMode.ResizeToContents
         )
         self.table.itemSelectionChanged.connect(self._on_table_selection_changed)
         self.table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
@@ -368,8 +410,16 @@ class AppsTab(QWidget):
             self.launchable_combo: _(
                 "Filter between applications with a launcher icon and background services only."
             ),
+            self.size_combo: _(
+                "Filter applications by total real size (requires A11yAdbUI Android Bridge "
+                "with Usage Access permission)."
+            ),
             self.sort_combo: _("Choose the field used to sort the applications table."),
             self.sort_order_combo: _("Choose ascending or descending sort order."),
+            self.open_bridge_btn: _(
+                "Launch A11yAdbUI Android Bridge on the device so you can grant Usage Access "
+                "in Android settings."
+            ),
             self.refresh_btn: _("Reload installed packages from active device."),
             self.table: _(
                 "List of installed applications. Navigate with Up and Down arrow keys. "
@@ -420,6 +470,7 @@ class AppsTab(QWidget):
             self.status_combo,
             self.source_combo,
             self.launchable_combo,
+            self.size_combo,
             self.sort_combo,
             self.sort_order_combo,
         ]
@@ -502,6 +553,8 @@ class AppsTab(QWidget):
 
         if not is_connected or device is None:
             self._clear_packages()
+            self.size_notice_label.setVisible(False)
+            self.open_bridge_btn.setVisible(False)
             self._set_status_message(
                 _(
                     "No connected Android device selected. "
@@ -820,6 +873,56 @@ class AppsTab(QWidget):
         """
         self._filter_timer.start()
 
+    def _on_size_control_changed(self) -> None:
+        self._apply_filter()
+        size_filter = str(self.size_combo.currentData() or "all")
+        sort_by = str(self.sort_combo.currentData() or "name")
+        wants_sizes = size_filter != "all" or sort_by in _SIZE_SORT_FIELDS
+        if wants_sizes:
+            status, msg = self._get_bridge_size_state()
+            if status != BridgeSizeStatus.AVAILABLE and msg:
+                self._set_status_message(msg, is_alert=True)
+
+    def _on_open_bridge_clicked(self) -> None:
+        serial = self._get_active_serial()
+        bridge = self.package_manager.bridge_manager if self.package_manager else None
+        if not serial or bridge is None:
+            return
+        self._set_status_message(_("Opening A11yAdbUI Android Bridge on device..."))
+
+        def _task() -> None:
+            bridge.open_app(serial)
+
+        run_in_background(
+            self.operation_manager,
+            op_type=OP_BRIDGE_OPEN,
+            message=_("Opening A11yAdbUI Android Bridge on device..."),
+            task=_task,
+        )
+
+    def _get_bridge_size_state(self) -> tuple[BridgeSizeStatus, str | None]:
+        bridge = self.package_manager.bridge_manager if self.package_manager else None
+        if bridge is None:
+            return BridgeSizeStatus.UNKNOWN, None
+        raw_status = getattr(bridge, "size_status", BridgeSizeStatus.UNKNOWN)
+        status = (
+            raw_status if isinstance(raw_status, BridgeSizeStatus) else BridgeSizeStatus.UNKNOWN
+        )
+        raw_msg = getattr(bridge, "size_message", None)
+        msg = raw_msg if isinstance(raw_msg, str) and raw_msg else None
+        return status, msg
+
+    def _update_size_notice(self) -> None:
+        if not self._get_active_serial():
+            self.size_notice_label.setVisible(False)
+            self.open_bridge_btn.setVisible(False)
+            return
+        status, msg = self._get_bridge_size_state()
+        show_notice = status != BridgeSizeStatus.AVAILABLE and bool(msg)
+        self.size_notice_label.setText(msg or "" if show_notice else "")
+        self.size_notice_label.setVisible(show_notice)
+        self.open_bridge_btn.setVisible(status == BridgeSizeStatus.PERMISSION_REQUIRED)
+
     def _apply_filter(self) -> None:
         self._filter_timer.stop()
         search_query = self.search_input.text().strip().lower()
@@ -827,6 +930,7 @@ class AppsTab(QWidget):
         status_filter = str(self.status_combo.currentData() or "all")
         source_filter = str(self.source_combo.currentData() or "all")
         launchable_filter = str(self.launchable_combo.currentData() or "all")
+        size_filter = str(self.size_combo.currentData() or "all")
         sort_by = str(self.sort_combo.currentData() or "name")
         descending = str(self.sort_order_combo.currentData() or "asc") == "desc"
 
@@ -846,6 +950,8 @@ class AppsTab(QWidget):
                 continue
             if launchable_filter == "background" and pkg.is_launchable is not False:
                 continue
+            if size_filter != "all" and not _matches_size_filter(pkg.total_bytes, size_filter):
+                continue
 
             if search_query:
                 match_name = search_query in pkg.package_name.lower()
@@ -858,12 +964,13 @@ class AppsTab(QWidget):
         filtered = self._sort_packages(filtered, sort_by=sort_by, descending=descending)
         self._displayed_packages = filtered
         self._populate_table(filtered)
+        self._update_size_notice()
 
     @staticmethod
     def _sort_packages(
         packages: list[PackageInfo], *, sort_by: str, descending: bool
     ) -> list[PackageInfo]:
-        """Sort packages by the selected field while keeping missing versions at the bottom."""
+        """Sort packages by the selected field while keeping missing values at the bottom."""
         if sort_by == "version":
             with_version = [p for p in packages if p.version_code is not None or p.version_name]
             without_version = [
@@ -872,6 +979,21 @@ class AppsTab(QWidget):
             with_version.sort(key=_version_sort_key, reverse=descending)
             without_version.sort(key=lambda p: (p.display_name.casefold(), p.package_name))
             return with_version + without_version
+
+        if sort_by in _SIZE_SORT_FIELDS:
+            attr_name = _SIZE_SORT_FIELDS[sort_by]
+            with_size = [p for p in packages if getattr(p, attr_name) is not None]
+            without_size = [p for p in packages if getattr(p, attr_name) is None]
+            with_size.sort(
+                key=lambda p: (
+                    int(getattr(p, attr_name) or 0),
+                    p.display_name.casefold(),
+                    p.package_name,
+                ),
+                reverse=descending,
+            )
+            without_size.sort(key=lambda p: (p.display_name.casefold(), p.package_name))
+            return with_size + without_size
 
         if sort_by == "package_id":
             return sorted(packages, key=lambda p: p.package_name.casefold(), reverse=descending)
@@ -902,8 +1024,9 @@ class AppsTab(QWidget):
         """
         bridge = self.package_manager.bridge_manager if self.package_manager else None
         reason = bridge.last_error if bridge is not None else None
-        if reason:
+        if isinstance(reason, str) and reason:
             self._set_status_message(reason, is_alert=True)
+        self._update_size_notice()
 
     def _populate_table(self, packages: list[PackageInfo]) -> None:
         self.table.blockSignals(True)
@@ -917,11 +1040,15 @@ class AppsTab(QWidget):
             item_type = QTableWidgetItem(pkg.app_type_label)
             item_status = QTableWidgetItem(pkg.state_label)
             item_version = QTableWidgetItem(pkg.version_name or "—")
+            item_size = QTableWidgetItem(pkg.size_label)
+            if pkg.size_breakdown_label:
+                item_size.setToolTip(pkg.size_breakdown_label)
 
             self.table.setItem(row, 0, item_name)
             self.table.setItem(row, 1, item_type)
             self.table.setItem(row, 2, item_status)
             self.table.setItem(row, 3, item_version)
+            self.table.setItem(row, 4, item_size)
 
         self.table.blockSignals(False)
         if self._silent_refresh:
@@ -1333,7 +1460,14 @@ class AppsTab(QWidget):
             except Exception as e:
                 self._signal_bridge.details_failed.emit(str(e))
                 raise
-            details = dataclasses.replace(details, label=pkg.label)
+            details = dataclasses.replace(
+                details,
+                label=pkg.label,
+                app_bytes=pkg.app_bytes,
+                data_bytes=pkg.data_bytes,
+                cache_bytes=pkg.cache_bytes,
+                total_bytes=pkg.total_bytes,
+            )
             self._signal_bridge.details_ready.emit(details)
             return details
 
@@ -1516,6 +1650,32 @@ class AppsTab(QWidget):
             self._set_status_message(busy_msg, is_alert=True)
             if install_dialog is not None:
                 install_dialog.mark_finished(busy_msg, had_errors=True)
+
+
+_SIZE_SORT_FIELDS: dict[str, str] = {
+    "total_size": "total_bytes",
+    "data_size": "data_bytes",
+    "app_size": "app_bytes",
+    "cache_size": "cache_bytes",
+}
+
+_SIZE_50_MB = 50 * 1_000_000
+_SIZE_200_MB = 200 * 1_000_000
+_SIZE_1_GB = 1_000_000_000
+
+
+def _matches_size_filter(total_bytes: int | None, size_filter: str) -> bool:
+    if total_bytes is None:
+        return False
+    if size_filter == "under_50mb":
+        return total_bytes < _SIZE_50_MB
+    if size_filter == "50_to_200mb":
+        return _SIZE_50_MB <= total_bytes < _SIZE_200_MB
+    if size_filter == "200mb_to_1gb":
+        return _SIZE_200_MB <= total_bytes < _SIZE_1_GB
+    if size_filter == "over_1gb":
+        return total_bytes >= _SIZE_1_GB
+    return True
 
 
 def _version_sort_key(pkg: PackageInfo) -> tuple[tuple[int, ...], int, str, str]:

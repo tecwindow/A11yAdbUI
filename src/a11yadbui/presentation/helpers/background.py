@@ -23,6 +23,7 @@ OP_ADB_VERSION_QUERY = "adb_version_query"
 OP_ADB_PATH_TEST = "adb_path_test"
 OP_STOP_SCREEN_RECORDING = "stop_screen_recording"
 OP_BRIDGE_CHECK = "bridge_check"
+OP_BRIDGE_OPEN = "bridge_open"
 OP_APP_ICONS = "app_icons"
 
 QUIET_OPERATION_TYPES: frozenset[str] = frozenset(
@@ -32,6 +33,7 @@ QUIET_OPERATION_TYPES: frozenset[str] = frozenset(
         OP_ADB_VERSION_QUERY,
         OP_STOP_SCREEN_RECORDING,
         OP_BRIDGE_CHECK,
+        OP_BRIDGE_OPEN,
         OP_APP_ICONS,
         "list_packages",
     }

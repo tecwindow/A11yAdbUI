@@ -31,6 +31,10 @@ class PackageInfo:
     code_path: str | None = None
     icon_id: str | None = None
     is_launchable: bool | None = None
+    app_bytes: int | None = None
+    data_bytes: int | None = None
+    cache_bytes: int | None = None
+    total_bytes: int | None = None
 
     @property
     def display_name(self) -> str:
@@ -62,6 +66,38 @@ class PackageInfo:
         if not raw or raw == "null":
             return "preinstalled" if self.is_system_app else "sideloaded"
         return "other_store"
+
+    @property
+    def size_label(self) -> str:
+        """Human-readable total application size, or an em dash when unavailable."""
+        return format_byte_size(self.total_bytes)
+
+    @property
+    def size_breakdown_label(self) -> str:
+        """Localized breakdown of app, data, and cache sizes when available."""
+        if self.total_bytes is None:
+            return ""
+        parts = [_("Total: {size}").format(size=format_byte_size(self.total_bytes))]
+        if self.app_bytes is not None:
+            parts.append(_("App: {size}").format(size=format_byte_size(self.app_bytes)))
+        if self.data_bytes is not None:
+            parts.append(_("Data: {size}").format(size=format_byte_size(self.data_bytes)))
+        if self.cache_bytes is not None:
+            parts.append(_("Cache: {size}").format(size=format_byte_size(self.cache_bytes)))
+        return "\n".join(parts)
+
+
+def format_byte_size(size_bytes: int | None) -> str:
+    """Format a byte count using readable decimal units (B, KB, MB, GB)."""
+    if size_bytes is None or size_bytes < 0:
+        return "—"
+    if size_bytes < 1000:
+        return f"{size_bytes} B"
+    if size_bytes < 1_000_000:
+        return f"{size_bytes / 1000:.1f} KB"
+    if size_bytes < 1_000_000_000:
+        return f"{size_bytes / 1_000_000:.1f} MB"
+    return f"{size_bytes / 1_000_000_000:.2f} GB"
 
 
 @dataclass(frozen=True)

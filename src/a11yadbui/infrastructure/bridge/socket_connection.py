@@ -29,6 +29,7 @@ class SocketBridgeConnection(BridgeConnection):
 
     def __init__(self, sock: socket.socket) -> None:
         self._sock = sock
+        self.last_usage_stats_granted: bool | None = None
 
     def ping(self) -> None:
         """Check that the companion app answers."""
@@ -37,6 +38,8 @@ class SocketBridgeConnection(BridgeConnection):
     def get_apps(self) -> list[BridgeApp]:
         """Fetch every installed application."""
         payload = self._request_json("get_apps", {"include_system": True, "launchable_only": False})
+        raw_usage = payload.get("usage_stats_granted")
+        self.last_usage_stats_granted = raw_usage if isinstance(raw_usage, bool) else None
         apps = payload.get("apps")
         if not isinstance(apps, list):
             raise BridgeError("The companion app sent no application list")
@@ -135,6 +138,12 @@ class SocketBridgeConnector(BridgeConnector):
             raise BridgeError(f"Could not connect to the companion app: {e}") from e
 
 
+def _parse_non_negative_int(value: Any) -> int | None:
+    if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+        return value
+    return None
+
+
 def _parse_app(raw: Any) -> BridgeApp | None:
     if not isinstance(raw, dict):
         return None
@@ -143,6 +152,12 @@ def _parse_app(raw: Any) -> BridgeApp | None:
         return None
     version_name, version_code = raw.get("version_name"), raw.get("version_code")
     icon_id = raw.get("icon_id")
+    app_bytes = _parse_non_negative_int(raw.get("app_bytes"))
+    data_bytes = _parse_non_negative_int(raw.get("data_bytes"))
+    cache_bytes = _parse_non_negative_int(raw.get("cache_bytes"))
+    total_bytes = _parse_non_negative_int(raw.get("total_bytes"))
+    if total_bytes is None and app_bytes is not None and data_bytes is not None:
+        total_bytes = app_bytes + data_bytes
     return BridgeApp(
         package_name=package_name,
         # A label must stay on one line in tables and messages.
@@ -154,6 +169,10 @@ def _parse_app(raw: Any) -> BridgeApp | None:
             else None
         ),
         icon_id=icon_id if isinstance(icon_id, str) else None,
+        app_bytes=app_bytes,
+        data_bytes=data_bytes,
+        cache_bytes=cache_bytes,
+        total_bytes=total_bytes,
     )
 
 

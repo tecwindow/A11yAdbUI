@@ -210,8 +210,11 @@ class PackageManager:
     def _add_bridge_metadata(
         self, serial: str, packages: list[PackageInfo], *, bridge_enabled: bool = False
     ) -> list[PackageInfo]:
-        """Add real names, versions and icon IDs if the device has the companion app."""
-        if self.bridge_manager is None or not bridge_enabled:
+        """Add real names, versions, sizes and icon IDs if the device has the companion app."""
+        if self.bridge_manager is None:
+            return packages
+        if not bridge_enabled:
+            self.bridge_manager.mark_bridge_unavailable()
             return packages
         apps = {app.package_name: app for app in self.bridge_manager.get_apps(serial)}
         return [
@@ -221,6 +224,10 @@ class PackageManager:
                 version_name=app.version_name,
                 version_code=app.version_code,
                 icon_id=app.icon_id,
+                app_bytes=app.app_bytes,
+                data_bytes=app.data_bytes,
+                cache_bytes=app.cache_bytes,
+                total_bytes=app.total_bytes,
             )
             if (app := apps.get(package.package_name)) is not None
             else package

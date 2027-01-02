@@ -18,6 +18,16 @@ class BridgeState(Enum):
     INSTALLED = "installed"
 
 
+class BridgeSizeStatus(Enum):
+    """Availability of real application size data from the companion app."""
+
+    UNKNOWN = "unknown"
+    AVAILABLE = "available"
+    PERMISSION_REQUIRED = "permission_required"
+    BRIDGE_OUTDATED = "bridge_outdated"
+    BRIDGE_NOT_INSTALLED = "bridge_not_installed"
+
+
 @dataclass(frozen=True)
 class BundledBridge:
     """The companion APK shipped with A11yAdbUI."""
@@ -35,3 +45,7 @@ class BridgeApp:
     version_name: str | None = None
     version_code: int | None = None
     icon_id: str | None = None
+    app_bytes: int | None = None
+    data_bytes: int | None = None
+    cache_bytes: int | None = None
+    total_bytes: int | None = None
