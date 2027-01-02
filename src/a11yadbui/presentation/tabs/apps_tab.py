@@ -1,12 +1,14 @@
 """Apps tab displaying installed Android applications with accessible actions."""
 
 import dataclasses
-from collections.abc import Callable
+import os
+import re
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QObject, QPoint, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QIcon, QPixmap
+from PySide6.QtCore import QObject, QPoint, QSize, Qt, QTimer, QUrl, Signal
+from PySide6.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent, QIcon, QPixmap
 from PySide6.QtWidgets import (
     QComboBox,
     QFileDialog,
@@ -38,7 +40,11 @@ from a11yadbui.core.events.event import (
 )
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.models.device import Device
-from a11yadbui.core.models.package_info import PackageInfo
+from a11yadbui.core.models.package_info import (
+    ApkInstallItemResult,
+    BatchInstallResult,
+    PackageInfo,
+)
 from a11yadbui.core.operations.operation_result import OperationResult
 from a11yadbui.localization import _, ngettext
 from a11yadbui.presentation.accessibility import (
@@ -46,6 +52,7 @@ from a11yadbui.presentation.accessibility import (
     announce,
     apply_accessible_descriptions,
 )
+from a11yadbui.presentation.dialogs.apk_install_dialog import ApkInstallDialog
 from a11yadbui.presentation.dialogs.app_details_dialog import AppDetailsDialog
 from a11yadbui.presentation.dialogs.confirmation_dialog import ConfirmationDialog
 from a11yadbui.presentation.helpers.background import (
@@ -73,6 +80,7 @@ class AppsSignalBridge(QObject):
     details_ready = Signal(object)
     details_failed = Signal(str)
     icons_ready = Signal(object)
+    install_progress = Signal(int, int, str, object)
 
 
 class AppsTab(QWidget):
@@ -100,6 +108,7 @@ class AppsTab(QWidget):
         )
 
         self.setAccessibleName(_("Applications Tab"))
+        self.setAcceptDrops(True)
 
         self._all_packages: list[PackageInfo] = []
         self._displayed_packages: list[PackageInfo] = []
@@ -115,6 +124,7 @@ class AppsTab(QWidget):
         self._pending_refresh_silent: bool = True
         # Running install_apk operation, if any (the only cancellable Apps operation).
         self._install_op_id: str | None = None
+        self._install_dialog: ApkInstallDialog | None = None
 
         # Icons received from the companion app, by icon ID.
         self._icons: dict[str, QIcon] = {}
@@ -138,6 +148,7 @@ class AppsTab(QWidget):
         self._signal_bridge.details_ready.connect(self._show_details_dialog)
         self._signal_bridge.details_failed.connect(self._on_details_failed)
         self._signal_bridge.icons_ready.connect(self._on_icons_ready)
+        self._signal_bridge.install_progress.connect(self._on_install_progress_ui)
 
         self._init_ui()
         self._subscribe_events()
@@ -214,7 +225,7 @@ class AppsTab(QWidget):
         actions_layout = QHBoxLayout()
         actions_layout.setSpacing(6)
 
-        self.install_btn = QPushButton(_("Install A&PK..."), self)
+        self.install_btn = QPushButton(_("Install A&PK(s)..."), self)
         self.install_btn.setAccessibleName(_("Install APK"))
         self.install_btn.clicked.connect(self.on_install_apk_clicked)
         actions_layout.addWidget(self.install_btn)
@@ -225,6 +236,11 @@ class AppsTab(QWidget):
         self.cancel_install_btn.setEnabled(False)
         self.cancel_install_btn.clicked.connect(self.on_cancel_install_clicked)
         actions_layout.addWidget(self.cancel_install_btn)
+
+        self.extract_btn = QPushButton(_("E&xtract APK..."), self)
+        self.extract_btn.setAccessibleName(_("Extract APK"))
+        self.extract_btn.clicked.connect(self.on_extract_apk_clicked)
+        actions_layout.addWidget(self.extract_btn)
 
         self.launch_btn = QPushButton(_("Launc&h"), self)
         self.launch_btn.setAccessibleName(_("Launch selected application"))
@@ -274,12 +290,16 @@ class AppsTab(QWidget):
             ),
             self.search_input: _("Type text to filter the applications table."),
             self.refresh_btn: _("Reload installed packages from active device."),
-            self.table: _("List of installed applications. Navigate with Up and Down arrow keys."),
-            self.install_btn: _("Select and install an APK file onto the device."),
+            self.table: _(
+                "List of installed applications. Navigate with Up and Down arrow keys. "
+                "You can also drag and drop .apk files onto this tab to install them."
+            ),
+            self.install_btn: _("Select and install one or more APK files onto the device."),
             self.cancel_install_btn: _(
                 "Stop the APK installation that is in progress. "
                 "Available only while an installation is running."
             ),
+            self.extract_btn: _("Extract the selected application's APK file(s) to this computer."),
             self.launch_btn: _("Launch selected application on the active device."),
             self.force_stop_btn: _("Force stop selected application processes."),
             self.details_btn: _("View application details dialog."),
@@ -320,11 +340,19 @@ class AppsTab(QWidget):
             self._focus_keeper.park([self.cancel_install_btn])
             self.cancel_install_btn.setEnabled(False)
             self._set_status_message(_("Cancelling installation..."), is_alert=True)
+            if self._install_dialog is not None:
+                self._install_dialog.mark_cancelling()
+
+    def _on_install_progress_ui(self, index: int, total: int, message: str, item: object) -> None:
+        if self._install_dialog is not None:
+            typed_item = item if isinstance(item, ApkInstallItemResult) else None
+            self._install_dialog.handle_progress(index, total, message, typed_item)
 
     def _busy_controls(self) -> list[QWidget]:
         return [
             self.refresh_btn,
             self.install_btn,
+            self.extract_btn,
             self.launch_btn,
             self.force_stop_btn,
             self.details_btn,
@@ -512,6 +540,7 @@ class AppsTab(QWidget):
             return
         self._active_op_ids.discard(op_id)
         list_serial = self._list_op_serials.pop(op_id, None)
+        install_dialog = self._install_dialog if op_id == self._install_op_id else None
         self._clear_install_op(op_id)
         self._set_controls_busy(False)
 
@@ -533,7 +562,20 @@ class AppsTab(QWidget):
             self._load_icons()
             self._report_bridge_failure()
         elif isinstance(result, OperationResult):
-            if not result.success:
+            if op.type == "install_apk" and isinstance(result.data, BatchInstallResult):
+                batch = result.data
+                summary_msg = self._format_batch_install_summary(batch)
+                self._set_status_message(summary_msg, is_alert=True)
+                if install_dialog is not None:
+                    install_dialog.mark_finished(
+                        summary_msg,
+                        batch=batch,
+                        had_errors=batch.failed > 0,
+                        cancelled=batch.cancelled,
+                    )
+                if batch.succeeded > 0:
+                    self.refresh_packages(silent=True)
+            elif not result.success:
                 err_msg = result.error_message or _("Unknown error")
                 self._set_status_message(
                     _("Operation failed: {error}").format(error=err_msg), is_alert=True
@@ -545,6 +587,15 @@ class AppsTab(QWidget):
                         else ""
                     )
                     self._show_uninstall_result(success=False, message=err_msg, details=details)
+                elif op.type == "extract_apk":
+                    details = (
+                        result.error.technical_details
+                        if result.error and result.error.technical_details
+                        else ""
+                    )
+                    self._show_extract_result(success=False, message=err_msg, details=details)
+                elif op.type == "install_apk" and install_dialog is not None:
+                    install_dialog.mark_finished(err_msg, had_errors=True)
             else:
                 success_msg = (
                     result.data
@@ -562,9 +613,31 @@ class AppsTab(QWidget):
                     self.refresh_packages(silent=True)
                 if op.type == "uninstall_package":
                     self._show_uninstall_result(success=True, message=success_msg)
+                elif op.type == "extract_apk":
+                    self._show_extract_result(success=True, message=success_msg)
+                elif op.type == "install_apk" and install_dialog is not None:
+                    install_dialog.mark_finished(success_msg)
         else:
             self._set_status_message(_("Operation completed successfully."), is_alert=True)
         self._run_pending_refresh()
+
+    @staticmethod
+    def _format_batch_install_summary(batch: BatchInstallResult) -> str:
+        """Build a concise user-facing summary message for a batch APK install."""
+        if batch.cancelled:
+            return _("APK installation was cancelled.")
+        if batch.total == 1:
+            return batch.items[0].message
+        if batch.failed > 0:
+            return _("Installed {succeeded} of {total} applications ({failed} failed).").format(
+                succeeded=batch.succeeded,
+                total=batch.total,
+                failed=batch.failed,
+            )
+        return _("Successfully installed {succeeded} of {total} applications.").format(
+            succeeded=batch.succeeded,
+            total=batch.total,
+        )
 
     def _on_operation_failed_ui(self, op_id: str, error: str) -> None:
         self._load_pending_icons()
@@ -573,14 +646,38 @@ class AppsTab(QWidget):
             return
         self._active_op_ids.discard(op_id)
         self._list_op_serials.pop(op_id, None)
+        install_dialog = self._install_dialog if op_id == self._install_op_id else None
         self._clear_install_op(op_id)
         self._set_controls_busy(False)
         fail_msg = _("Operation failed: {error}").format(error=error)
         self._set_status_message(fail_msg, is_alert=True)
+        if install_dialog is not None:
+            install_dialog.mark_finished(fail_msg, had_errors=True)
         op = self.operation_manager.get_operation(op_id) if self.operation_manager else None
         if op and op.type == "uninstall_package":
             self._show_uninstall_result(success=False, message=fail_msg)
+        elif op and op.type == "extract_apk":
+            self._show_extract_result(success=False, message=fail_msg)
         self._run_pending_refresh()
+
+    def _show_extract_result(
+        self,
+        *,
+        success: bool,
+        message: str,
+        details: str = "",
+    ) -> None:
+        """Display APK extraction outcome and optional technical details in a message box."""
+        box = QMessageBox(self)
+        box.setTextFormat(Qt.TextFormat.PlainText)
+        if success:
+            box.setIcon(QMessageBox.Icon.Information)
+            set_message_box_content(box, _("Extract APK Complete"), message)
+        else:
+            box.setIcon(QMessageBox.Icon.Warning)
+            body = f"{message}\n\n{_('Technical details:')}\n{details}" if details else message
+            set_message_box_content(box, _("Extract APK Failed"), body)
+        box.exec()
 
     def _show_uninstall_result(
         self,
@@ -604,14 +701,23 @@ class AppsTab(QWidget):
     def _clear_install_op(self, op_id: str) -> None:
         if op_id == self._install_op_id:
             self._install_op_id = None
+            self._install_dialog = None
 
     def _on_operation_cancelled_ui(self, op_id: str) -> None:
         if op_id in self._active_op_ids:
             self._active_op_ids.discard(op_id)
             self._list_op_serials.pop(op_id, None)
+            install_dialog = self._install_dialog if op_id == self._install_op_id else None
             self._clear_install_op(op_id)
             self._set_controls_busy(False)
-            self._set_status_message(_("Operation cancelled."), is_alert=True)
+            cancel_msg = (
+                _("APK installation was cancelled.")
+                if install_dialog
+                else _("Operation cancelled.")
+            )
+            self._set_status_message(cancel_msg, is_alert=True)
+            if install_dialog is not None:
+                install_dialog.mark_finished(cancel_msg, cancelled=True)
         self._run_pending_refresh()
 
     def _schedule_filter(self) -> None:
@@ -710,6 +816,7 @@ class AppsTab(QWidget):
         if not has_selection:
             self._focus_keeper.park(
                 [
+                    self.extract_btn,
                     self.launch_btn,
                     self.force_stop_btn,
                     self.details_btn,
@@ -718,6 +825,7 @@ class AppsTab(QWidget):
                     self.uninstall_btn,
                 ]
             )
+        self.extract_btn.setEnabled(has_selection)
         self.launch_btn.setEnabled(has_selection)
         self.force_stop_btn.setEnabled(has_selection)
         self.details_btn.setEnabled(has_selection)
@@ -765,6 +873,10 @@ class AppsTab(QWidget):
         details_act.setEnabled(self.details_btn.isEnabled())
         details_act.triggered.connect(self.on_details_clicked)
 
+        extract_act = menu.addAction(_("E&xtract APK..."))
+        extract_act.setEnabled(self.extract_btn.isEnabled())
+        extract_act.triggered.connect(self.on_extract_apk_clicked)
+
         clear_data_act = menu.addAction(_("Clear Da&ta"))
         clear_data_act.setEnabled(self.clear_data_btn.isEnabled())
         clear_data_act.triggered.connect(self.on_clear_data_clicked)
@@ -811,39 +923,182 @@ class AppsTab(QWidget):
         """Display the context menu at global screen position."""
         menu.exec(global_pos)
 
+    @staticmethod
+    def extract_apk_paths_from_urls(urls: Sequence[QUrl]) -> list[Path]:
+        """Return deduplicated local .apk file paths from drag-and-drop URLs."""
+        seen: set[str] = set()
+        apk_paths: list[Path] = []
+        for url in urls:
+            if not url.isLocalFile():
+                continue
+            path = Path(url.toLocalFile())
+            if path.suffix.lower() != ".apk" or not path.is_file():
+                continue
+            key = os.path.normcase(str(path.resolve()))
+            if key in seen:
+                continue
+            seen.add(key)
+            apk_paths.append(path)
+        return apk_paths
+
+    def _can_accept_apk_drop(self) -> bool:
+        if not self._get_active_serial() or not self.package_manager or not self.operation_manager:
+            return False
+        return not self.operation_manager.has_active_operation()
+
+    def dragEnterEvent(self, event: QDragEnterEvent) -> None:
+        """Accept drag events containing local .apk files when ready to install."""
+        mime = event.mimeData()
+        if (
+            self._can_accept_apk_drop()
+            and mime is not None
+            and mime.hasUrls()
+            and self.extract_apk_paths_from_urls(mime.urls())
+        ):
+            event.acceptProposedAction()
+            return
+        event.ignore()
+
+    def dragMoveEvent(self, event: QDragMoveEvent) -> None:
+        """Keep accepting drags containing local .apk files across the Apps tab."""
+        mime = event.mimeData()
+        if (
+            self._can_accept_apk_drop()
+            and mime is not None
+            and mime.hasUrls()
+            and self.extract_apk_paths_from_urls(mime.urls())
+        ):
+            event.acceptProposedAction()
+            return
+        event.ignore()
+
+    def dropEvent(self, event: QDropEvent) -> None:
+        """Start APK installation for dropped local .apk files."""
+        mime = event.mimeData()
+        apk_paths = (
+            self.extract_apk_paths_from_urls(mime.urls())
+            if mime is not None and mime.hasUrls()
+            else []
+        )
+        if not apk_paths:
+            event.ignore()
+            if self._get_active_serial() and mime is not None and mime.hasUrls():
+                self._set_status_message(
+                    _("Only .apk files can be installed by drag and drop."), is_alert=True
+                )
+            return
+        if not self._can_accept_apk_drop():
+            event.ignore()
+            self._set_status_message(
+                _("Cannot install APK files right now. Wait for the current operation to finish."),
+                is_alert=True,
+            )
+            return
+        event.acceptProposedAction()
+        self._start_apk_install(apk_paths)
+
     def on_install_apk_clicked(self) -> None:
-        """Open file dialog and execute APK installation asynchronously."""
+        """Open multi-select file dialog and execute APK installation(s) asynchronously."""
         serial = self._get_active_serial()
         if not serial or not self.package_manager or not self.operation_manager:
             return
 
-        file_path, _filter = QFileDialog.getOpenFileName(
+        file_paths, _filter = QFileDialog.getOpenFileNames(
             self,
-            _("Select APK to Install"),
+            _("Select APK File(s) to Install"),
             "",
             _("Android Package (*.apk);;All Files (*)"),
         )
-        if not file_path:
+        if not file_paths:
             return
 
-        path = Path(file_path)
+        self._start_apk_install([Path(p) for p in file_paths])
+
+    def _start_apk_install(self, paths: list[Path]) -> None:
+        """Start installing one or more APK files and open the accessible report dialog."""
+        serial = self._get_active_serial()
+        if not paths or not serial or not self.package_manager or not self.operation_manager:
+            return
+
+        if len(paths) == 1:
+            op_message = _("Installing {name}...").format(name=paths[0].name)
+        else:
+            op_message = _("Installing {count} applications...").format(count=len(paths))
+
         op = self.operation_manager.create_operation(
             type="install_apk",
             cancellable=True,
-            message=_("Installing {name}...").format(name=path.name),
+            message=op_message,
         )
+
+        dialog = ApkInstallDialog(
+            total_count=len(paths),
+            parent=self,
+            on_cancel=self.on_cancel_install_clicked,
+            enable_detailed_descriptions=self._enable_detailed_descriptions,
+        )
+        self._install_dialog = dialog
+        dialog.show()
+        dialog.raise_()
+        dialog.activateWindow()
+
+        def _on_progress(index: int, total: int, message: str, item: object) -> None:
+            self._signal_bridge.install_progress.emit(index, total, message, item)
 
         def task(ctx: OperationTaskContext) -> OperationResult:
             assert self.package_manager is not None
-            return self.package_manager.install_apk(
+            return self.package_manager.install_apks(
                 serial=serial,
-                apk_path=path,
+                apk_paths=paths,
                 reinstall=True,
                 cancellation_token=ctx.cancellation_token,
+                on_progress=_on_progress,
             )
 
         self._install_op_id = op.id
         self.cancel_install_btn.setEnabled(True)
+        self._run_async_operation(op, task)
+
+    def on_extract_apk_clicked(self) -> None:
+        """Choose a destination and extract the selected application's APK file(s)."""
+        pkg = self._get_selected_package()
+        serial = self._get_active_serial()
+        if not pkg or not serial or not self.package_manager or not self.operation_manager:
+            return
+
+        safe_pkg = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", pkg.package_name).strip().strip(".")
+        default_filename = f"{safe_pkg or 'application'}.apk"
+        if self.settings_manager is not None:
+            default_dir = self.settings_manager.get_settings().get_effective_save_directory()
+            suggested_path = str(default_dir / default_filename)
+        else:
+            suggested_path = default_filename
+
+        chosen_path, _filter = QFileDialog.getSaveFileName(
+            self,
+            _("Extract APK - {name}").format(name=pkg.display_name),
+            suggested_path,
+            _("Android Package (*.apk);;All Files (*)"),
+        )
+        if not chosen_path:
+            return
+
+        destination = Path(chosen_path)
+        op = self.operation_manager.create_operation(
+            type="extract_apk",
+            cancellable=False,
+            message=_("Extracting {name}...").format(name=pkg.display_name),
+        )
+
+        def task(ctx: OperationTaskContext) -> OperationResult:
+            assert self.package_manager is not None
+            return self.package_manager.extract_apk(
+                serial=serial,
+                package_name=pkg.package_name,
+                destination=destination,
+                cancellation_token=ctx.cancellation_token,
+            )
+
         self._run_async_operation(op, task)
 
     def _confirm_destructive(
@@ -1111,10 +1366,12 @@ class AppsTab(QWidget):
         try:
             worker.run_async()
         except OperationAlreadyRunningError:
+            install_dialog = self._install_dialog if operation.id == self._install_op_id else None
             self.operation_manager.unregister_worker(operation.id)
             self._active_op_ids.discard(operation.id)
             self._clear_install_op(operation.id)
             self._set_controls_busy(False)
-            self._set_status_message(
-                _("Another operation is currently running. Please wait."), is_alert=True
-            )
+            busy_msg = _("Another operation is currently running. Please wait.")
+            self._set_status_message(busy_msg, is_alert=True)
+            if install_dialog is not None:
+                install_dialog.mark_finished(busy_msg, had_errors=True)

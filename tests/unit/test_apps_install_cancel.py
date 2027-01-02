@@ -66,14 +66,21 @@ def test_install_can_be_cancelled_with_accessible_button(
     apk = tmp_path / "app.apk"
     apk.write_bytes(b"x")
     with patch(
-        "a11yadbui.presentation.tabs.apps_tab.QFileDialog.getOpenFileName",
-        return_value=(str(apk), ""),
+        "a11yadbui.presentation.tabs.apps_tab.QFileDialog.getOpenFileNames",
+        return_value=([str(apk)], ""),
     ):
         tab.install_btn.click()
     assert started.wait(2)
     assert tab.cancel_install_btn.isEnabled() is True
+    dialog = tab._install_dialog
+    assert dialog is not None
+    assert dialog.log_edit.isReadOnly() is True
+    assert dialog.cancel_button.isEnabled() is True
 
     tab.cancel_install_btn.click()
     assert _wait_until(qapp, lambda: "cancelled" in tab.status_label.text().lower())
     assert tab.cancel_install_btn.isEnabled() is False
     assert tab._install_op_id is None
+    assert dialog.is_finished is True
+    assert dialog.close_button.isEnabled() is True
+    dialog.close()

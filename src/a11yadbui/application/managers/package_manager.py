@@ -2,8 +2,9 @@
 
 import dataclasses
 import logging
-from collections.abc import Callable
-from pathlib import Path
+import re
+from collections.abc import Callable, Sequence
+from pathlib import Path, PurePosixPath
 
 from a11yadbui.application.managers.bridge_manager import BridgeManager
 from a11yadbui.application.managers.operation_manager import OperationManager
@@ -12,7 +13,11 @@ from a11yadbui.core.errors.adb_error import explain_adb_install_error
 from a11yadbui.core.events.event_bus import EventBus
 from a11yadbui.core.interfaces.adb import AdbClient
 from a11yadbui.core.models.bridge import BRIDGE_PACKAGE
-from a11yadbui.core.models.package_info import PackageInfo
+from a11yadbui.core.models.package_info import (
+    ApkInstallItemResult,
+    BatchInstallResult,
+    PackageInfo,
+)
 from a11yadbui.core.operations.cancellation import CancellationToken
 from a11yadbui.core.operations.operation_result import OperationError, OperationResult
 from a11yadbui.core.state.application_state import ApplicationState
@@ -310,6 +315,309 @@ class PackageManager:
                 message=explanation,
                 technical_details=output or f"Exit code {res.exit_code}",
                 exit_code=res.exit_code,
+            ),
+        )
+
+    def install_apks(
+        self,
+        serial: str,
+        apk_paths: Sequence[Path | str],
+        reinstall: bool = True,
+        cancellation_token: CancellationToken | None = None,
+        on_progress: Callable[[int, int, str, ApkInstallItemResult | None], None] | None = None,
+    ) -> OperationResult:
+        """Install one or more APK files sequentially and report per-file outcomes."""
+        paths = [Path(p) for p in apk_paths]
+        total = len(paths)
+        if total == 0:
+            return OperationResult(
+                success=False,
+                error=OperationError(message=_("No APK files were selected.")),
+            )
+
+        items: list[ApkInstallItemResult] = []
+        batch_cancelled = False
+
+        for index, path in enumerate(paths, start=1):
+            if cancellation_token and cancellation_token.is_cancelled:
+                batch_cancelled = True
+                for remaining in paths[index - 1 :]:
+                    skip_msg = _("Skipped (installation cancelled).")
+                    skipped_item = ApkInstallItemResult(
+                        apk_name=remaining.name,
+                        apk_path=str(remaining),
+                        success=False,
+                        message=skip_msg,
+                        cancelled=True,
+                    )
+                    items.append(skipped_item)
+                    if on_progress is not None:
+                        on_progress(len(items), total, skip_msg, skipped_item)
+                break
+
+            start_msg = _("Installing {index} of {total}: {name}...").format(
+                index=index, total=total, name=path.name
+            )
+            if on_progress is not None:
+                on_progress(index, total, start_msg, None)
+
+            res = self.install_apk(
+                serial=serial,
+                apk_path=path,
+                reinstall=reinstall,
+                cancellation_token=cancellation_token,
+            )
+
+            was_cancelled = bool(res.error and res.error.is_cancelled) or bool(
+                cancellation_token and cancellation_token.is_cancelled
+            )
+            if res.success:
+                item_msg = (
+                    str(res.data)
+                    if (isinstance(res.data, str) and res.data)
+                    else _("Application installed successfully.")
+                )
+                item = ApkInstallItemResult(
+                    apk_name=path.name,
+                    apk_path=str(path),
+                    success=True,
+                    message=item_msg,
+                )
+            elif was_cancelled:
+                batch_cancelled = True
+                item = ApkInstallItemResult(
+                    apk_name=path.name,
+                    apk_path=str(path),
+                    success=False,
+                    message=res.error_message or _("APK installation was cancelled."),
+                    technical_details=res.error.technical_details or "" if res.error else "",
+                    cancelled=True,
+                )
+            else:
+                item = ApkInstallItemResult(
+                    apk_name=path.name,
+                    apk_path=str(path),
+                    success=False,
+                    message=res.error_message or _("Unknown error"),
+                    technical_details=res.error.technical_details or "" if res.error else "",
+                )
+
+            items.append(item)
+            if on_progress is not None:
+                on_progress(index, total, item.message, item)
+
+            if was_cancelled:
+                for remaining in paths[index:]:
+                    skip_msg = _("Skipped (installation cancelled).")
+                    skipped_item = ApkInstallItemResult(
+                        apk_name=remaining.name,
+                        apk_path=str(remaining),
+                        success=False,
+                        message=skip_msg,
+                        cancelled=True,
+                    )
+                    items.append(skipped_item)
+                    if on_progress is not None:
+                        on_progress(len(items), total, skip_msg, skipped_item)
+                break
+
+        summary = BatchInstallResult(items=tuple(items), cancelled=batch_cancelled)
+        if batch_cancelled:
+            return OperationResult(
+                success=False,
+                data=summary,
+                error=OperationError(
+                    message=_("APK installation was cancelled."),
+                    is_cancelled=True,
+                ),
+            )
+        if summary.failed > 0:
+            if total == 1:
+                only = summary.items[0]
+                return OperationResult(
+                    success=False,
+                    data=summary,
+                    error=OperationError(
+                        message=only.message,
+                        technical_details=only.technical_details or None,
+                    ),
+                )
+            return OperationResult(
+                success=False,
+                data=summary,
+                error=OperationError(
+                    message=_(
+                        "Installed {succeeded} of {total} applications ({failed} failed)."
+                    ).format(
+                        succeeded=summary.succeeded,
+                        total=summary.total,
+                        failed=summary.failed,
+                    )
+                ),
+            )
+        return OperationResult(success=True, data=summary)
+
+    def get_package_apk_paths(self, serial: str, package_name: str) -> list[str]:
+        """Return all remote APK paths installed for the given package via 'pm path'."""
+        cmd = AdbCommand(
+            command="shell",
+            arguments=["pm", "path", package_name],
+            target_device=serial,
+        )
+        res = self.adb_client.execute_command(cmd, target_device=serial)
+        if not res.success and not res.stdout:
+            return []
+        paths: list[str] = []
+        for raw_line in res.stdout.splitlines():
+            line = raw_line.strip()
+            if line.startswith("package:"):
+                remote_path = line[len("package:") :].strip()
+                if remote_path:
+                    paths.append(remote_path)
+        return paths
+
+    def extract_apk(
+        self,
+        serial: str,
+        package_name: str,
+        destination: Path | str,
+        cancellation_token: CancellationToken | None = None,
+    ) -> OperationResult:
+        """Pull installed APK file(s) for a package from the device to the computer.
+
+        Supports both single APKs and split APKs returned by ``pm path``.
+        """
+        logger.info(
+            "Extracting APK(s) for %s from device %s to %s", package_name, serial, destination
+        )
+        if cancellation_token and cancellation_token.is_cancelled:
+            return OperationResult(
+                success=False,
+                error=OperationError(
+                    message=_("APK extraction was cancelled."),
+                    technical_details="Cancelled before start.",
+                    is_cancelled=True,
+                ),
+            )
+
+        remote_paths = self.get_package_apk_paths(serial, package_name)
+        if not remote_paths:
+            return OperationResult(
+                success=False,
+                error=OperationError(
+                    message=_("Could not locate APK files for '{package_name}'.").format(
+                        package_name=package_name
+                    ),
+                    technical_details=f"pm path {package_name} returned no entries.",
+                ),
+            )
+
+        dest_path = Path(destination)
+        safe_pkg = _sanitize_filename(package_name) or "application"
+
+        if len(remote_paths) == 1:
+            remote_path = remote_paths[0]
+            if dest_path.exists() and dest_path.is_dir():
+                target_file = dest_path / f"{safe_pkg}.apk"
+            else:
+                target_file = dest_path
+            target_file.parent.mkdir(parents=True, exist_ok=True)
+            pull_res = self.adb_client.execute_command(
+                AdbCommand(
+                    command="pull",
+                    arguments=[remote_path, str(target_file)],
+                    target_device=serial,
+                ),
+                target_device=serial,
+                cancellation_token=cancellation_token,
+            )
+            if cancellation_token and cancellation_token.is_cancelled:
+                return OperationResult(
+                    success=False,
+                    error=OperationError(
+                        message=_("APK extraction was cancelled."),
+                        technical_details="Cancelled by user.",
+                        is_cancelled=True,
+                    ),
+                )
+            output = (pull_res.stdout + " " + pull_res.stderr).strip()
+            if pull_res.success and target_file.is_file():
+                logger.info("Extracted APK %s to %s", package_name, target_file)
+                return OperationResult(
+                    success=True,
+                    data=_("APK extracted successfully to:\n{path}").format(path=str(target_file)),
+                )
+            return OperationResult(
+                success=False,
+                error=OperationError(
+                    message=_("Failed to extract APK for '{package_name}'.").format(
+                        package_name=package_name
+                    ),
+                    technical_details=output or f"Exit code {pull_res.exit_code}",
+                    exit_code=pull_res.exit_code,
+                ),
+            )
+
+        # Split APKs: place every APK inside a dedicated folder.
+        if dest_path.suffix.lower() == ".apk":
+            target_dir = dest_path.with_suffix("")
+        else:
+            target_dir = dest_path / safe_pkg
+        target_dir.mkdir(parents=True, exist_ok=True)
+
+        used_names: set[str] = set()
+        extracted_count = 0
+        for remote_path in remote_paths:
+            if cancellation_token and cancellation_token.is_cancelled:
+                return OperationResult(
+                    success=False,
+                    error=OperationError(
+                        message=_("APK extraction was cancelled."),
+                        technical_details="Cancelled by user.",
+                        is_cancelled=True,
+                    ),
+                )
+            raw_name = PurePosixPath(remote_path).name or "split.apk"
+            safe_name = _unique_apk_filename(raw_name, used_names)
+            target_file = target_dir / safe_name
+            pull_res = self.adb_client.execute_command(
+                AdbCommand(
+                    command="pull",
+                    arguments=[remote_path, str(target_file)],
+                    target_device=serial,
+                ),
+                target_device=serial,
+                cancellation_token=cancellation_token,
+            )
+            output = (pull_res.stdout + " " + pull_res.stderr).strip()
+            if cancellation_token and cancellation_token.is_cancelled:
+                return OperationResult(
+                    success=False,
+                    error=OperationError(
+                        message=_("APK extraction was cancelled."),
+                        technical_details="Cancelled by user.",
+                        is_cancelled=True,
+                    ),
+                )
+            if not (pull_res.success and target_file.is_file()):
+                return OperationResult(
+                    success=False,
+                    error=OperationError(
+                        message=_("Failed to extract split APK '{name}'.").format(name=safe_name),
+                        technical_details=output or f"Exit code {pull_res.exit_code}",
+                        exit_code=pull_res.exit_code,
+                    ),
+                )
+            extracted_count += 1
+
+        logger.info(
+            "Extracted %d split APKs for %s to %s", extracted_count, package_name, target_dir
+        )
+        return OperationResult(
+            success=True,
+            data=_("Extracted {count} APK files (split APK) to:\n{path}").format(
+                count=extracted_count,
+                path=str(target_dir),
             ),
         )
 
@@ -616,3 +924,27 @@ class PackageManager:
                 technical_details=output,
             ),
         )
+
+
+_INVALID_FILENAME_CHARS = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
+
+
+def _sanitize_filename(name: str) -> str:
+    """Replace characters unsafe for Windows/POSIX file names."""
+    cleaned = _INVALID_FILENAME_CHARS.sub("_", name).strip().strip(".")
+    return cleaned
+
+
+def _unique_apk_filename(raw_name: str, used: set[str]) -> str:
+    """Return a sanitized, collision-free APK filename within a target directory."""
+    cleaned = _sanitize_filename(raw_name) or "part.apk"
+    if not cleaned.lower().endswith(".apk"):
+        cleaned = f"{cleaned}.apk"
+    candidate = cleaned
+    stem = candidate[:-4]
+    counter = 2
+    while candidate.lower() in used:
+        candidate = f"{stem}_{counter}.apk"
+        counter += 1
+    used.add(candidate.lower())
+    return candidate

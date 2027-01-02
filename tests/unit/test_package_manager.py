@@ -333,3 +333,229 @@ def test_uninstall_force_system_disable_hide_and_all_fail() -> None:
     assert "pm uninstall --user 0" in res_fail.error.technical_details
     assert "pm disable-user --user 0" in res_fail.error.technical_details
     assert "pm hide --user 0" in res_fail.error.technical_details
+
+
+def test_install_apks_batch_success_and_partial_failure(tmp_path: Path) -> None:
+    """Verify install_apks installs sequentially and reports per-file outcomes."""
+    from a11yadbui.core.models.package_info import ApkInstallItemResult, BatchInstallResult
+
+    apk1 = tmp_path / "one.apk"
+    apk2 = tmp_path / "two.apk"
+    apk1.write_bytes(b"apk1")
+    apk2.write_bytes(b"apk2")
+
+    client = FakeAdbClient(
+        responses={
+            f"install -r {apk1}": AdbResult(exit_code=0, stdout="Success\n", stderr=""),
+            f"install -r {apk2}": AdbResult(
+                exit_code=1, stdout="Failure [INSTALL_FAILED_INSUFFICIENT_STORAGE]\n", stderr=""
+            ),
+        }
+    )
+    bus = EventBus()
+    state = ApplicationState()
+    op_mgr = OperationManager(bus, state)
+    pkg_mgr = PackageManager(client, op_mgr, bus, state)
+
+    progress_events: list[tuple[int, int, str, ApkInstallItemResult | None]] = []
+
+    res = pkg_mgr.install_apks(
+        serial="emulator-5554",
+        apk_paths=[apk1, apk2],
+        reinstall=True,
+        on_progress=lambda i, t, m, item: progress_events.append((i, t, m, item)),
+    )
+
+    assert res.success is False
+    assert isinstance(res.data, BatchInstallResult)
+    assert res.data.total == 2
+    assert res.data.succeeded == 1
+    assert res.data.failed == 1
+    assert res.data.skipped == 0
+    assert res.data.items[0].apk_name == "one.apk"
+    assert res.data.items[0].success is True
+    assert res.data.items[1].apk_name == "two.apk"
+    assert res.data.items[1].success is False
+    assert len(progress_events) == 4  # start+finish for each APK
+
+
+def test_install_apks_cancellation_skips_remaining(tmp_path: Path) -> None:
+    """Verify cancelling a batch skips remaining APKs and flags cancelled=True."""
+    from a11yadbui.core.models.package_info import BatchInstallResult
+
+    apk1 = tmp_path / "one.apk"
+    apk2 = tmp_path / "two.apk"
+    apk1.write_bytes(b"apk1")
+    apk2.write_bytes(b"apk2")
+
+    client = FakeAdbClient()
+    bus = EventBus()
+    state = ApplicationState()
+    op_mgr = OperationManager(bus, state)
+    pkg_mgr = PackageManager(client, op_mgr, bus, state)
+
+    token = CancellationToken()
+    token.cancel()
+
+    res = pkg_mgr.install_apks(
+        serial="emulator-5554",
+        apk_paths=[apk1, apk2],
+        cancellation_token=token,
+    )
+
+    assert res.success is False
+    assert res.error is not None and res.error.is_cancelled is True
+    assert isinstance(res.data, BatchInstallResult)
+    assert res.data.cancelled is True
+    assert res.data.succeeded == 0
+    assert res.data.skipped == 2
+    assert all(item.cancelled for item in res.data.items)
+
+
+def test_install_apks_empty_list_returns_error() -> None:
+    """Verify install_apks fails gracefully when given no APK paths."""
+    client = FakeAdbClient()
+    bus = EventBus()
+    state = ApplicationState()
+    pkg_mgr = PackageManager(client, OperationManager(bus, state), bus, state)
+
+    res = pkg_mgr.install_apks(serial="emulator-5554", apk_paths=[])
+    assert res.success is False
+    assert "No APK files" in res.error_message
+
+
+class _PullingFakeAdbClient(FakeAdbClient):
+    """FakeAdbClient subclass that simulates 'adb pull' writing the destination file."""
+
+    def __init__(self, responses: dict[str, AdbResult], *, fail_pull: bool = False) -> None:
+        super().__init__(responses=responses)
+        self.fail_pull = fail_pull
+        self.pulled: list[tuple[str, str]] = []
+
+    def execute_command(
+        self,
+        command,  # type: ignore[no-untyped-def]
+        target_device=None,  # type: ignore[no-untyped-def]
+        timeout=None,  # type: ignore[no-untyped-def]
+        cancellation_token=None,  # type: ignore[no-untyped-def]
+        binary=False,  # type: ignore[no-untyped-def]
+        max_output_bytes=None,  # type: ignore[no-untyped-def]
+    ) -> AdbResult:
+        if command.command == "pull" and len(command.arguments) == 2:
+            remote, local = command.arguments
+            self.pulled.append((remote, local))
+            if self.fail_pull:
+                return AdbResult(exit_code=1, stdout="", stderr="remote object does not exist")
+            Path(local).write_bytes(b"PK\x03\x04fake-apk")
+            return AdbResult(exit_code=0, stdout=f"{remote}: 1 file pulled.\n", stderr="")
+        return super().execute_command(
+            command,
+            target_device=target_device,
+            timeout=timeout,
+            cancellation_token=cancellation_token,
+            binary=binary,
+            max_output_bytes=max_output_bytes,
+        )
+
+
+def test_extract_apk_single_file(tmp_path: Path) -> None:
+    """Verify extracting a single-APK package pulls directly to the chosen file."""
+    pkg = "com.example.single"
+    client = _PullingFakeAdbClient(
+        responses={
+            f"pm path {pkg}": AdbResult(
+                exit_code=0, stdout="package:/data/app/single/base.apk\n", stderr=""
+            )
+        }
+    )
+    bus = EventBus()
+    state = ApplicationState()
+    pkg_mgr = PackageManager(client, OperationManager(bus, state), bus, state)
+    dest = tmp_path / "single.apk"
+
+    res = pkg_mgr.extract_apk("emulator-5554", pkg, dest)
+
+    assert res.success is True
+    assert dest.is_file()
+    assert str(dest) in str(res.data)
+    assert client.pulled == [("/data/app/single/base.apk", str(dest))]
+
+
+def test_extract_apk_split_packages_into_folder(tmp_path: Path) -> None:
+    """Verify split APKs are saved into a folder next to the selected .apk path."""
+    pkg = "com.example.split"
+    client = _PullingFakeAdbClient(
+        responses={
+            f"pm path {pkg}": AdbResult(
+                exit_code=0,
+                stdout=(
+                    "package:/data/app/split/base.apk\n"
+                    "package:/data/app/split/split_config.arm64_v8a.apk\n"
+                    "package:/data/app/other/split_config.arm64_v8a.apk\n"
+                ),
+                stderr="",
+            )
+        }
+    )
+    bus = EventBus()
+    state = ApplicationState()
+    pkg_mgr = PackageManager(client, OperationManager(bus, state), bus, state)
+    chosen = tmp_path / "my_split_app.apk"
+
+    res = pkg_mgr.extract_apk("emulator-5554", pkg, chosen)
+
+    assert res.success is True
+    target_dir = tmp_path / "my_split_app"
+    assert target_dir.is_dir()
+    assert (target_dir / "base.apk").is_file()
+    assert (target_dir / "split_config.arm64_v8a.apk").is_file()
+    assert (target_dir / "split_config.arm64_v8a_2.apk").is_file()
+    assert "3" in str(res.data)
+
+
+def test_extract_apk_missing_path_and_pull_failure(tmp_path: Path) -> None:
+    """Verify informative errors when pm path returns nothing or pull fails."""
+    pkg = "com.example.missing"
+    bus = EventBus()
+    state = ApplicationState()
+
+    empty_client = _PullingFakeAdbClient(
+        responses={f"pm path {pkg}": AdbResult(exit_code=1, stdout="", stderr="")}
+    )
+    res_empty = PackageManager(empty_client, OperationManager(bus, state), bus, state).extract_apk(
+        "emulator-5554", pkg, tmp_path / "out.apk"
+    )
+    assert res_empty.success is False
+    assert "locate APK" in res_empty.error_message
+
+    fail_client = _PullingFakeAdbClient(
+        responses={
+            f"pm path {pkg}": AdbResult(
+                exit_code=0, stdout="package:/data/app/missing/base.apk\n", stderr=""
+            )
+        },
+        fail_pull=True,
+    )
+    res_fail = PackageManager(fail_client, OperationManager(bus, state), bus, state).extract_apk(
+        "emulator-5554", pkg, tmp_path / "out.apk"
+    )
+    assert res_fail.success is False
+    assert res_fail.error is not None
+    assert "remote object does not exist" in (res_fail.error.technical_details or "")
+
+
+def test_extract_apk_cancelled_before_start(tmp_path: Path) -> None:
+    """Verify cancellation token stops extraction before invoking ADB."""
+    pkg = "com.example.cancel"
+    client = _PullingFakeAdbClient(responses={})
+    bus = EventBus()
+    state = ApplicationState()
+    token = CancellationToken()
+    token.cancel()
+
+    res = PackageManager(client, OperationManager(bus, state), bus, state).extract_apk(
+        "emulator-5554", pkg, tmp_path / "out.apk", cancellation_token=token
+    )
+    assert res.success is False
+    assert res.error is not None and res.error.is_cancelled is True
+    assert client.pulled == []
