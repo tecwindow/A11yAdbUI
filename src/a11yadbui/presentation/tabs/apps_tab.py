@@ -374,6 +374,11 @@ class AppsTab(QWidget):
         self.clear_data_btn.clicked.connect(self.on_clear_data_clicked)
         actions_layout.addWidget(self.clear_data_btn)
 
+        self.clear_cache_btn = QPushButton(_("Clear Cache"), self)
+        self.clear_cache_btn.setAccessibleName(_("Clear application cache"))
+        self.clear_cache_btn.clicked.connect(self.on_clear_cache_clicked)
+        actions_layout.addWidget(self.clear_cache_btn)
+
         self.toggle_enable_btn = QPushButton(_("D&isable"), self)
         self.toggle_enable_btn.setAccessibleName(_("Enable or disable application"))
         self.toggle_enable_btn.clicked.connect(self.on_toggle_enable_clicked)
@@ -435,6 +440,10 @@ class AppsTab(QWidget):
             self.force_stop_btn: _("Force stop selected application processes."),
             self.details_btn: _("View application details dialog."),
             self.clear_data_btn: _("Destructive action. Deletes application data and cache."),
+            self.clear_cache_btn: _(
+                "Deletes only temporary cache files for the selected application "
+                "(requires Android 14 or newer)."
+            ),
             self.toggle_enable_btn: _("Enable or disable selected application."),
             self.uninstall_btn: _("Destructive action. Removes the application from the device."),
         }
@@ -500,6 +509,7 @@ class AppsTab(QWidget):
             self.force_stop_btn,
             self.details_btn,
             self.clear_data_btn,
+            self.clear_cache_btn,
             self.toggle_enable_btn,
             self.uninstall_btn,
         ]
@@ -738,6 +748,13 @@ class AppsTab(QWidget):
                         else ""
                     )
                     self._show_extract_result(success=False, message=err_msg, details=details)
+                elif op.type == "clear_cache":
+                    details = (
+                        result.error.technical_details
+                        if result.error and result.error.technical_details
+                        else ""
+                    )
+                    self._show_clear_cache_failure(message=err_msg, details=details)
                 elif op.type == "install_apk" and install_dialog is not None:
                     install_dialog.mark_finished(err_msg, had_errors=True)
             else:
@@ -753,6 +770,7 @@ class AppsTab(QWidget):
                     "enable_package",
                     "disable_package",
                     "clear_data",
+                    "clear_cache",
                 }:
                     self.refresh_packages(silent=True)
                 if op.type == "uninstall_package":
@@ -802,7 +820,18 @@ class AppsTab(QWidget):
             self._show_uninstall_result(success=False, message=fail_msg)
         elif op and op.type == "extract_apk":
             self._show_extract_result(success=False, message=fail_msg)
+        elif op and op.type == "clear_cache":
+            self._show_clear_cache_failure(message=fail_msg)
         self._run_pending_refresh()
+
+    def _show_clear_cache_failure(self, *, message: str, details: str = "") -> None:
+        """Explain why clearing only the cache failed without modifying user data."""
+        box = QMessageBox(self)
+        box.setTextFormat(Qt.TextFormat.PlainText)
+        box.setIcon(QMessageBox.Icon.Warning)
+        body = f"{message}\n\n{_('Technical details:')}\n{details}" if details else message
+        set_message_box_content(box, _("Clear Cache Failed"), body)
+        box.exec()
 
     def _show_extract_result(
         self,
@@ -1089,6 +1118,7 @@ class AppsTab(QWidget):
                     self.force_stop_btn,
                     self.details_btn,
                     self.clear_data_btn,
+                    self.clear_cache_btn,
                     self.toggle_enable_btn,
                     self.uninstall_btn,
                 ]
@@ -1098,6 +1128,7 @@ class AppsTab(QWidget):
         self.force_stop_btn.setEnabled(has_selection)
         self.details_btn.setEnabled(has_selection)
         self.clear_data_btn.setEnabled(has_selection)
+        self.clear_cache_btn.setEnabled(has_selection)
         self.uninstall_btn.setEnabled(has_selection)
 
         if has_selection and package:
@@ -1148,6 +1179,10 @@ class AppsTab(QWidget):
         clear_data_act = menu.addAction(_("Clear Da&ta"))
         clear_data_act.setEnabled(self.clear_data_btn.isEnabled())
         clear_data_act.triggered.connect(self.on_clear_data_clicked)
+
+        clear_cache_act = menu.addAction(_("Clear Cache"))
+        clear_cache_act.setEnabled(self.clear_cache_btn.isEnabled())
+        clear_cache_act.triggered.connect(self.on_clear_cache_clicked)
 
         toggle_act = menu.addAction(self.toggle_enable_btn.text())
         toggle_act.setEnabled(self.toggle_enable_btn.isEnabled())
@@ -1523,6 +1558,25 @@ class AppsTab(QWidget):
         def task(ctx: OperationTaskContext) -> OperationResult:
             assert self.package_manager is not None
             return self.package_manager.clear_data(serial=serial, package_name=pkg.package_name)
+
+        self._run_async_operation(op, task)
+
+    def on_clear_cache_clicked(self) -> None:
+        """Clear only cache files for the selected application (Android 14+)."""
+        pkg = self._get_selected_package()
+        serial = self._get_active_serial()
+        if not pkg or not serial or not self.package_manager or not self.operation_manager:
+            return
+
+        op = self.operation_manager.create_operation(
+            type="clear_cache",
+            cancellable=False,
+            message=_("Clearing cache for {name}...").format(name=pkg.display_name),
+        )
+
+        def task(ctx: OperationTaskContext) -> OperationResult:
+            assert self.package_manager is not None
+            return self.package_manager.clear_cache(serial=serial, package_name=pkg.package_name)
 
         self._run_async_operation(op, task)
 

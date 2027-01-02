@@ -603,3 +603,49 @@ def test_list_packages_populates_installer_and_launchable() -> None:
     assert by_id["com.example.manual"].installer == "com.android.packageinstaller"
     assert by_id["com.example.manual"].installer_category == "sideloaded"
     assert by_id["com.example.manual"].is_launchable is True
+
+
+def test_clear_cache_success_and_unsupported_android() -> None:
+    """Verify clear_cache uses --cache-only and never falls back to wiping user data."""
+    pkg = "com.example.cache"
+    bus = EventBus()
+    state = ApplicationState()
+
+    ok_client = FakeAdbClient(
+        responses={
+            f"pm clear --cache-only {pkg}": AdbResult(exit_code=0, stdout="Success\n", stderr="")
+        }
+    )
+    ok_res = PackageManager(ok_client, OperationManager(bus, state), bus, state).clear_cache(
+        "emulator-5554", pkg
+    )
+    assert ok_res.success is True
+    assert "cache cleared" in str(ok_res.data).lower()
+    assert all("--cache-only" in cmd.arguments for cmd in ok_client.executed_commands)
+
+    old_client = FakeAdbClient(
+        responses={
+            f"pm clear --cache-only {pkg}": AdbResult(
+                exit_code=1, stdout="", stderr="Error: unknown option: --cache-only"
+            )
+        }
+    )
+    old_res = PackageManager(old_client, OperationManager(bus, state), bus, state).clear_cache(
+        "emulator-5554", pkg
+    )
+    assert old_res.success is False
+    assert "android 14" in old_res.error_message.lower()
+    # Must NEVER fall back to `pm clear <pkg>` (which wipes user data).
+    assert len(old_client.executed_commands) == 1
+    assert "--cache-only" in old_client.executed_commands[0].arguments
+
+    fail_client = FakeAdbClient(
+        responses={
+            f"pm clear --cache-only {pkg}": AdbResult(exit_code=1, stdout="Failed\n", stderr="")
+        }
+    )
+    fail_res = PackageManager(fail_client, OperationManager(bus, state), bus, state).clear_cache(
+        "emulator-5554", pkg
+    )
+    assert fail_res.success is False
+    assert "could not clear cache" in fail_res.error_message.lower()

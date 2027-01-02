@@ -883,6 +883,52 @@ class PackageManager:
             ),
         )
 
+    def clear_cache(self, serial: str, package_name: str) -> OperationResult:
+        """Clear only application cache via 'pm clear --cache-only' (Android 14+).
+
+        Never falls back to ``pm clear`` without ``--cache-only``, since that would
+        wipe user data, logins, and databases.
+        """
+        cmd = AdbCommand(
+            command="shell",
+            arguments=["pm", "clear", "--cache-only", package_name],
+            target_device=serial,
+        )
+        res = self.adb_client.execute_command(cmd, target_device=serial)
+
+        output = (res.stdout + " " + res.stderr).strip()
+        if "Success" in res.stdout:
+            return OperationResult(
+                success=True,
+                data=_("Application cache cleared for '{package_name}'.").format(
+                    package_name=package_name
+                ),
+            )
+
+        lowered = output.lower()
+        if "unknown option" in lowered or "--cache-only" in lowered:
+            return OperationResult(
+                success=False,
+                error=OperationError(
+                    message=_(
+                        "Clearing cache only is not supported on this Android version "
+                        "(Android 14 or newer is required). Use Clear Data instead, or "
+                        "clear the cache from Android Settings."
+                    ),
+                    technical_details=output,
+                ),
+            )
+
+        return OperationResult(
+            success=False,
+            error=OperationError(
+                message=_("Could not clear cache for '{package_name}'.").format(
+                    package_name=package_name
+                ),
+                technical_details=output,
+            ),
+        )
+
     def force_stop(self, serial: str, package_name: str) -> OperationResult:
         """Force stop a running application."""
         cmd = AdbCommand(

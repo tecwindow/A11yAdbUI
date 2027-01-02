@@ -301,3 +301,53 @@ def test_message_box_heading_is_visible_on_macos(qapp: QApplication) -> None:
         assert windows_box.windowTitle() == "Uninstall Failed"
     assert windows_box.text() == "details"
     assert windows_box.informativeText() == ""
+
+
+def test_apps_tab_clear_cache_button_context_menu_and_failure_dialog(qapp: QApplication) -> None:
+    """Clear Cache button/menu calls clear_cache and shows a warning dialog on failure."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QMessageBox
+
+    pkg = PackageInfo(package_name="com.example.cacheapp", label="Cache App")
+    tab, pkg_mgr, _, _ = _create_test_apps_tab(packages=[pkg])
+    if tab._current_worker is not None:
+        tab._current_worker.join(timeout=2.0)
+    qapp.processEvents()
+
+    assert tab.clear_cache_btn.isEnabled() is False
+    tab.table.selectRow(0)
+    qapp.processEvents()
+    assert tab.clear_cache_btn.isEnabled() is True
+
+    menu = tab.create_context_menu()
+    assert menu is not None
+    action_texts = [a.text() for a in menu.actions()]
+    assert "Clear Da&ta" in action_texts
+    assert "Clear Cache" in action_texts
+
+    pkg_mgr.clear_cache = MagicMock(  # type: ignore[method-assign]
+        return_value=OperationResult(
+            success=False,
+            error=OperationError(
+                message="Clearing cache only is not supported on this Android version.",
+                technical_details="Error: unknown option: --cache-only",
+            ),
+        )
+    )
+    shown_boxes, msgbox_patch = _capture_msgboxes()
+    with msgbox_patch:
+        tab.on_clear_cache_clicked()
+        if tab._current_worker is not None:
+            tab._current_worker.join(timeout=2.0)
+        qapp.processEvents()
+
+    pkg_mgr.clear_cache.assert_called_once_with(
+        serial="device123",
+        package_name="com.example.cacheapp",
+    )
+    assert len(shown_boxes) == 1
+    title, body, icon, fmt = shown_boxes[0]
+    assert "Clear Cache Failed" in (title, body.splitlines()[0])
+    assert "--cache-only" in body
+    assert icon == QMessageBox.Icon.Warning
+    assert fmt == Qt.TextFormat.PlainText
