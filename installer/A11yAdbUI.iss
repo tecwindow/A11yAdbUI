@@ -201,6 +201,15 @@ var
 begin
   ShouldRemoveSettings := False;
 
+  { Never show the custom confirmation dialog during silent uninstalls
+    (for example Chocolatey/WinGet verification or automated upgrades),
+    which would otherwise hang waiting for user input. }
+  if UninstallSilent() then
+  begin
+    Result := True;
+    Exit;
+  end;
+
   ConfirmForm := CreateCustomForm(ScaleX(440), ScaleY(180), False, True);
   try
     ConfirmForm.Caption := SetupMessage(msgUninstallAppTitle);

@@ -160,3 +160,20 @@ def test_installer_persists_selected_language_safely() -> None:
     assert "SaveStringToFile(ConfigFile," in body
     assert "SaveStringsToFile" not in body
     assert "PersistSelectedLanguage(ActiveLanguage);" in iss
+
+
+def test_uninstaller_skips_modal_when_silent() -> None:
+    """Silent uninstalls must return before displaying the custom confirmation dialog."""
+    repo_root = Path(__file__).resolve().parents[2]
+    iss = (repo_root / "installer" / "A11yAdbUI.iss").read_text(encoding="utf-8")
+    body = iss[iss.index("function InitializeUninstall(): Boolean;") :]
+    body = body[: body.index("procedure CurUninstallStepChanged")]
+
+    assert "ShouldRemoveSettings := False;" in body
+    silent_guard = "if UninstallSilent() then"
+    assert silent_guard in body
+    assert body.index("ShouldRemoveSettings := False;") < body.index(silent_guard)
+    assert body.index(silent_guard) < body.index("ConfirmForm.ShowModal")
+    guard_block = body[body.index(silent_guard) : body.index("ConfirmForm := CreateCustomForm")]
+    assert "Result := True;" in guard_block
+    assert "Exit;" in guard_block
