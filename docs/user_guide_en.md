@@ -273,11 +273,18 @@ Check **Don't ask again** to stop the message. To turn it back on, go to the Set
 
 > **Note:** Advanced install flags (allow downgrade `-d` and grant runtime permissions `-g`) are planned for a future release.
 
+### Filtering, Sorting, and Real App Sizes {#browsing-apps-filters}
+
+- **Filter by:** Type (All / User / System), Status (Enabled / Disabled), Installer Source (Google Play Store / Sideloaded or Manual / OEM or Other Store / Preinstalled), Launchable vs Background/Services, and Total Size buckets (`< 50 MB`, `50–200 MB`, `200 MB–1 GB`, `> 1 GB`).
+- **Sort (Ascending / Descending):** Name, Package ID, Type, Status, Version, Total Size, App Data Size, APK Size, or Cache Size.
+- **Real app sizes:** Reported by the optional `A11yAdbUI Android Bridge` companion app via `StorageStatsManager` when **Usage Access** is granted manually in Android Settings (`PACKAGE_USAGE_STATS` is declared in `AndroidManifest.xml` and is never granted via ADB). When the bridge is missing, outdated, or lacks Usage Access, a non-blocking notice is shown and all other features continue working normally.
+
 ### App Lifecycle and Uninstallation {#managing-apps}
 
 - **Launch**: Opens the application's main activity on the phone.
 - **Force Stop**: Terminates all background processes belonging to the app.
 - **Clear Data**: Resets the app to its clean first-install state (with confirmation dialog).
+- **Clear Cache (Android 14+)**: Deletes temporary cache files only via `pm clear --cache-only` without wiping user data, showing a clear notice on older Android versions.
 - **Uninstall**: Removes the package from the device cleanly.
 
 ---

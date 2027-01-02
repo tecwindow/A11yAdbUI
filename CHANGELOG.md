@@ -19,11 +19,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Accessible live installation report dialog (`ApkInstallDialog`) reusing `AccessibleTextEditReadOnly`, with real progress (`%v / %m`), Copy Report, Cancel Installation, and safe close handling while installing.
 - Drag-and-drop APK installation inside the Apps tab, accepting local `.apk` files and reusing the batch installation flow and report dialog.
 - APK extraction (`E&xtract APK...`, `Alt+X`, and context menu action) from connected devices to the computer, supporting both single APKs and split APKs (saved into a folder with sanitized, collision-free file names).
-- Complete English and Arabic translations for all new Apps and installation report strings.
+- Advanced Apps tab filters (Status, Installer Source via `pm list packages -i -u`, Launchable vs Background/Services via `cmd package query-activities`, and Size buckets) with ascending/descending sorting by Name, Package ID, Type, Status, Version, Total Size, App Data Size, APK Size, or Cache Size.
+- Real application size display (Total / App / Data / Cache) powered by the optional `A11yAdbUI Android Bridge` companion app (`StorageStatsManager`, `PACKAGE_USAGE_STATS` declared in XML only and never granted via ADB), with non-blocking status notices and an `Open Bridge App` button when Usage Access is missing.
+- Cache-only `Clear Cache` action (`pm clear --cache-only`, Android 14+) in the Apps tab and context menu, refusing to fall back to `pm clear` so user data is never wiped accidentally.
+- Complete English and Arabic translations aligned with official Google Android Arabic documentation terminology.
 
 ### Changed
 - Updated `scripts/build.bat`, `scripts/build.sh`, and `.github/workflows/release.yml` to fetch, bundle, verify, and preserve executable permissions for `platform-tools` (`ADB`) automatically on all platforms; bundled ADB remains the default provider with fallback to system `PATH` when absent.
 - Updated Apps tab installation button label to `Install A&PK(s)...`.
+- Updated `scripts/build.bat` to auto-detect any Inno Setup 6 or newer installation.
 - Updated documentation, User Guide, and What's New notes for version 1.2.0.
 
 ### Fixed

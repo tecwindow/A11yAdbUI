@@ -9,8 +9,12 @@ This release bundles Android Debug Bridge (`ADB` / `platform-tools`) across all 
 - Added an accessible live installation report dialog reusing `AccessibleTextEditReadOnly`, displaying real progress (`%v / %m`), per-file results, Copy Report, and Cancel Installation controls.
 - Added drag-and-drop APK installation inside the Apps tab, routed through the same batch installer and live report dialog.
 - Added APK extraction (`E&xtract APK...`, `Alt+X`, and context menu) from connected devices to the computer, supporting both single APKs and split APKs saved inside a folder with safe, collision-free file names.
+- Added advanced Apps tab filters (Status, Installer Source, Launchable vs Background/Services, and Size buckets) and ascending/descending sorting by Name, Package ID, Type, Status, Version, Total Size, App Data Size, APK Size, or Cache Size.
+- Added real application size reporting (App, Data, Cache, Total) via `A11yAdbUI Android Bridge` using `StorageStatsManager` (`PACKAGE_USAGE_STATS` declared in XML only, never granted via ADB), with a non-blocking notice and an Open Bridge App button when permission is missing.
+- Added cache-only **Clear Cache** action (`pm clear --cache-only` on **Android 14+**) in the Apps tab and context menu without wiping user data, showing a clear notice on older Android versions.
 - Fixed silent Inno Setup uninstalls on Windows (`UninstallSilent()`) so automated package manager checks and upgrades (such as WinGet and Chocolatey) no longer hang on the custom confirmation modal.
-- Updated English and Arabic translations, the User Guide, and documentation for version 1.2.0.
+- Updated `scripts/build.bat` to auto-detect any Inno Setup 6 or newer installation.
+- Updated English and Arabic translations (aligned with official Google Android Arabic terminology), the User Guide, and documentation for version 1.2.0.
 
 ## Version 1.1.0 {#v1-1-0}
 
