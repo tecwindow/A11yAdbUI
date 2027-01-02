@@ -164,18 +164,34 @@ echo ========================================================
 echo Standalone distribution prepared successfully.
 echo Output directory: dist\A11yAdbUI
 echo ========================================================
-:: Locate Inno Setup compiler (ISCC.exe)
+:: Locate Inno Setup compiler (ISCC.exe), preferring the newest version >= 6
 set "ISCC_EXE="
-if exist "%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe" set "ISCC_EXE=%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe"
-if not defined ISCC_EXE if exist "%ProgramFiles%\Inno Setup 6\ISCC.exe" set "ISCC_EXE=%ProgramFiles%\Inno Setup 6\ISCC.exe"
-if not defined ISCC_EXE if exist "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" set "ISCC_EXE=%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe"
+set /a "ISCC_BEST_MAJOR=0"
+for %%R in ("%ProgramFiles(x86)%" "%ProgramFiles%" "%LOCALAPPDATA%\Programs") do (
+    if exist "%%~R" (
+        for /d %%D in ("%%~R\Inno Setup *") do (
+            if exist "%%~D\ISCC.exe" (
+                for /f "tokens=3" %%V in ("%%~nxD") do (
+                    for /f "delims=." %%M in ("%%V") do (
+                        set "ISCC_MAJOR=0"
+                        set /a "ISCC_MAJOR=%%M" >nul 2>&1
+                        if !ISCC_MAJOR! GEQ 6 if !ISCC_MAJOR! GTR !ISCC_BEST_MAJOR! (
+                            set /a "ISCC_BEST_MAJOR=!ISCC_MAJOR!"
+                            set "ISCC_EXE=%%~D\ISCC.exe"
+                        )
+                    )
+                )
+            )
+        )
+    )
+)
 if not defined ISCC_EXE (
-    for /f "delims=" %%i in ('where iscc.exe 2^>nul') do set "ISCC_EXE=%%i"
+    for /f "delims=" %%i in ('where iscc.exe 2^>nul') do if not defined ISCC_EXE set "ISCC_EXE=%%i"
 )
 
 if not defined ISCC_EXE (
     echo [ERROR] Inno Setup compiler ISCC.exe not found.
-    echo Please install Inno Setup 6 or add ISCC.exe to system PATH.
+    echo Please install Inno Setup 6 or later, or add ISCC.exe to system PATH.
     popd
     exit /b 1
 )
