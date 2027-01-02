@@ -70,13 +70,13 @@ A11yAdbUI offers a comprehensive toolkit to manage, inspect, and troubleshoot An
 - [Detailed hardware and OS diagnostics](#device-info), including manufacturer, model, Android version, API level, and battery metrics.
 - [Multiple safe reboot modes](#reboot-options), including standard reboot, Recovery, Bootloader, and Fastboot.
 - [Installed applications manager](#browsing-apps) with instant filtering (User apps, System apps, All) and live search.
-- [APK installation](#installing-apks) with reinstall keeping data (`-r`) and cancellation support.
+- [Multi-APK installation, drag-and-drop, and extraction](#installing-apks) with reinstall keeping data (`-r`), cancellation support, live read-only installation report dialog, and single/split APK extraction.
 - [Full app lifecycle control](#managing-apps): launch apps, force stop unresponsive processes, clear application data, enable/disable, and clean uninstallation (plus optional bundled companion app APK for real names and icons).
 - [Safe ADB shell console](#shell-tab) with command history recall and accessible output copying.
 - [Live Logcat viewer](#logcat-tab) with circular buffer streaming, level filtering (Verbose to Fatal), search, and text export.
 - [Full-resolution screenshot capture](#taking-screenshots) saved directly as PNG files.
 - [Screen video recording in MP4 format](#recording-screen) with live elapsed timer, clean stop, and automatic file download.
-- [Smart ADB detection](#adb-path-configuration) supporting system PATH, an optional local `platform-tools` folder, or custom user-defined executable paths.
+- [Bundled ADB & smart detection](#adb-path-configuration) shipping the latest `platform-tools` by default in release packages, with automatic fallback to system `PATH` or custom user-defined executable paths.
 - [Accessible UI design](#main-interface) with native Qt controls, clear screen reader labels, and logical focus management.
 - [Complete keyboard navigation](#keyboard-shortcuts) throughout every tab and dialog without mouse reliance.
 - [Bilingual support](#language-and-themes) for English and Arabic with native RTL and LTR layouts.
@@ -97,34 +97,34 @@ You can always download the latest release of A11yAdbUI for your operating syste
 A11yAdbUI is available in both installable and portable packages across supported desktop operating systems:
 
 #### Windows Packages
-1. **Setup Installer (`A11yAdbUI_Windows_Installer_v1.1.0.exe`)**:
+1. **Setup Installer (`A11yAdbUI_Windows_Installer_v1.2.0.exe`)**:
    - Run the setup wizard to install A11yAdbUI on your computer.
    - Supports language selection, desktop shortcut creation, and Start Menu integration.
 2. **Windows Package Manager (WinGet)**:
    ```bash
    winget install --id=tecwindow.A11yAdbUI -e
    ```
-3. **Portable ZIP Archive (`A11yAdbUI_Windows_Portable_v1.1.0.zip`)**:
+3. **Portable ZIP Archive (`A11yAdbUI_Windows_Portable_v1.2.0.zip`)**:
    - Extract the ZIP archive into any folder on your PC (or a USB flash drive).
    - Run `A11yAdbUI.exe` directly without installation or system modifications.
 
 #### Linux Packages
-1. **Debian / Ubuntu Package (`A11yAdbUI_Linux_Installer_v1.1.0.deb`)**:
+1. **Debian / Ubuntu Package (`A11yAdbUI_Linux_Installer_v1.2.0.deb`)**:
    - Install using your graphical software installer or via terminal:
      ```bash
-     sudo dpkg -i A11yAdbUI_Linux_Installer_v1.1.0.deb
+     sudo dpkg -i A11yAdbUI_Linux_Installer_v1.2.0.deb
      ```
-2. **Portable Tarball Archive (`A11yAdbUI_Linux_Portable_v1.1.0.tar.gz`)**:
+2. **Portable Tarball Archive (`A11yAdbUI_Linux_Portable_v1.2.0.tar.gz`)**:
    - Extract the archive to any directory and execute the `A11yAdbUI` binary:
      ```bash
-     tar -xzf A11yAdbUI_Linux_Portable_v1.1.0.tar.gz
+     tar -xzf A11yAdbUI_Linux_Portable_v1.2.0.tar.gz
      cd A11yAdbUI && ./A11yAdbUI
      ```
 
 #### macOS Packages
-1. **Apple Disk Image (`A11yAdbUI_macOS_Installer_v1.1.0.dmg`)**:
+1. **Apple Disk Image (`A11yAdbUI_macOS_Installer_v1.2.0.dmg`)**:
    - Open the `.dmg` image and drag A11yAdbUI to your Applications folder.
-2. **Portable ZIP Archive (`A11yAdbUI_macOS_Portable_v1.1.0.zip`)**:
+2. **Portable ZIP Archive (`A11yAdbUI_macOS_Portable_v1.2.0.zip`)**:
    - Unzip anywhere and launch the application directly.
 
 ### System Requirements and ADB {#system-requirements-adb}
@@ -136,8 +136,9 @@ A11yAdbUI is available in both installable and portable packages across supporte
 - **Android Device Setup**:
   - Enable **Developer Options** on your Android device (tap Build Number 7 times in Settings > About Phone).
   - Enable **USB Debugging** in Developer Options.
-- **ADB Executable Setup (Required in v1.1.0)**:
-  - **ADB (`platform-tools`) is not bundled in v1.1.0.** Install the latest version for your platform below. Bundling `platform-tools` per OS is planned for a future release.
+- **ADB Executable Setup (Bundled in v1.2.0)**:
+  - **All official v1.2.0 release packages bundle the latest Android SDK `platform-tools` (`ADB`)** and use it by default.
+  - You only need to install ADB separately if running from source without fetching `platform-tools`, or if you prefer a custom ADB executable in **Settings**.
   - **Windows**: Install via WinGet (`winget install --id Google.PlatformTools -e`), or download the latest ZIP from [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools), extract it (e.g. to `C:\platform-tools` or next to `A11yAdbUI.exe`), and add it to `PATH` or select `adb.exe` in Settings.
   - **macOS**: Install via Homebrew (`brew install --cask android-platform-tools`), or download the latest macOS ZIP from Google's Platform-Tools page and add it to `PATH` or select `adb` in Settings.
   - **Linux**: Install via your package manager (`sudo apt update && sudo apt install adb android-sdk-platform-tools-common` on Debian/Ubuntu, `sudo dnf install android-tools` on Fedora, `sudo pacman -S android-tools` on Arch), or download the latest upstream Linux ZIP from Google's Platform-Tools page and select `adb` in Settings.
@@ -257,13 +258,20 @@ A11yAdbUI then reloads the applications list. On later connections it starts the
 
 Check **Don't ask again** to stop the message. To turn it back on, go to the Settings tab.
 
-### Installing APK Packages {#installing-apks}
+### Installing and Extracting APK Packages {#installing-apks}
 
-1. Click **Install APK** or press `Ctrl+I`.
-2. Select an `.apk` file using the file picker.
-3. A11yAdbUI installs with reinstall/keep-data enabled (`-r`) and lets you cancel an in-flight installation with **Cancel Installation**.
+#### Installing One or Multiple APKs
+1. Click **Install APK(s)...** (`Alt+P`) or drag and drop one or more `.apk` files onto the Apps tab.
+2. A11yAdbUI installs selected files sequentially with reinstall/keep-data enabled (`-r`).
+3. An accessible **APK Installation Report** dialog opens with a read-only details log, real progress counter (`%v / %m`), **Copy Report** (`Alt+C`), and **Cancel Installation** (`Alt+O`).
+4. While installation is running, you can cancel at any time from the dialog or from the Apps tab; remaining queued files are marked as cancelled/skipped.
 
-> **Note:** Drag-and-drop APK installation, extra flags (allow downgrade `-d` and grant runtime permissions `-g`), and **APK extraction** are planned for the next release.
+#### Extracting APK Files
+1. Select an installed application in the table.
+2. Click **Extract APK...** (`Alt+X`) or choose **Extract APK...** from the context menu.
+3. Choose a destination path. Single-APK apps are saved directly to that `.apk` file; split-APK apps are extracted into a folder with sanitized, collision-free file names.
+
+> **Note:** Advanced install flags (allow downgrade `-d` and grant runtime permissions `-g`) are planned for a future release.
 
 ### App Lifecycle and Uninstallation {#managing-apps}
 
@@ -347,7 +355,7 @@ Customize A11yAdbUI to match your preferences and workflow.
 
 ### ADB Provider and Path Configuration {#adb-path-configuration}
 
-- **Automatic**: Searches for an optional local `platform-tools` folder next to the app, then system `PATH` (`adb.exe` on Windows or `adb` on Linux/macOS).
+- **Bundled / System PATH (default)**: Uses the bundled `platform-tools` folder shipped alongside the app, falling back automatically to system `PATH` (`adb.exe` on Windows or `adb` on Linux/macOS) when no bundled copy is present.
 - **Custom Path**: Browse and select a specific `adb` binary from your local disk.
 - **Cross-Platform Storage**: Configuration and logs are saved in standard user directories:
   - **Windows**: `%APPDATA%\tecwindow\a11yAdbUI\config\settings.json` (logs under `logs\`)
@@ -391,7 +399,7 @@ A11yAdbUI includes a secure update system:
 - **macOS**: Ensure you have granted any necessary USB accessory connection permissions in macOS System Settings.
 
 ### 3. ADB executable not found?
-- Open the [Settings Tab](#settings-tab) and verify your ADB path settings. (In v1.1.0, ADB is not bundled; per-platform bundling is planned for a future release.)
+- Open the [Settings Tab](#settings-tab) and verify your ADB path settings. Official v1.2.0 release packages bundle `platform-tools` by default; if you are running from source or removed the bundled folder, install ADB manually below:
 - **Windows**: Run `winget install --id Google.PlatformTools -e`, or download Google's official Android SDK Platform-Tools and extract it into `platform-tools` next to `A11yAdbUI.exe` (or add it to `PATH`).
 - **Linux**: Install ADB via your package manager:
   ```bash

@@ -6,7 +6,7 @@
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
-[![Version 1.1.0](https://img.shields.io/badge/version-1.1.0-green.svg)](https://github.com/tecwindow/A11yAdbUI/releases)
+[![Version 1.2.0](https://img.shields.io/badge/version-1.2.0-green.svg)](https://github.com/tecwindow/A11yAdbUI/releases)
 
 ---
 
@@ -28,25 +28,23 @@ A11yAdbUI provides a complete toolkit for managing and interacting with Android 
 - **Wireless ADB & QR Code Pairing (Android 11+)**: Pair over Wi-Fi using **QR Code Pairing** with automatic mDNS discovery, enter a 6-digit pairing code manually, or connect via classic TCP/IP.
 - **Device Diagnostics & Safe Reboot**: Inspect device model, Android version, API level, and battery status, and safely reboot to Normal System, Recovery, Bootloader, or Fastboot mode.
 - **Application Management**: Browse and filter installed packages (`All`, `User`, `System`), and display **real localized application names and icons** when the optional companion app is installed.
-- **APK Installation**: Install APKs with reinstall keeping data (`-r`) and **cancellable installation (`Cancel Installation`)**.
+- **Multi-APK Installation & Drag-and-Drop**: Select and install one or more APKs at once—or drag and drop `.apk` files directly onto the Apps tab—with reinstall keeping data (`-r`), **cancellable installation (`Cancel Installation`)**, and an accessible live read-only installation report dialog (`Copy Report` included).
+- **APK Extraction**: Extract installed applications (including split APKs) directly from connected devices to your computer (`Alt+X` or context menu).
 - **Full App Lifecycle Control**: Launch, force stop, view details, clear data, enable/disable, and uninstall apps—including a **stronger non-root removal fallback (`--user 0` / `pm disable-user`)** for protected system apps inside the uninstall confirmation dialog, plus clear result dialogs with technical details.
 - **ADB Command Console & Interactive Shell**: Run ADB commands safely with persistent command history navigation (Up/Down arrows), an optional advanced/interactive shell mode, and screen-reader-friendly output copying.
 - **Live Logcat Viewer**: High-performance circular buffer preventing UI freezes during heavy log streams, with priority level filtering, tag/PID/text search, pause/resume, and `.txt` export.
 - **Screen & Media Tools**: Capture full-resolution screenshots (saved as PNG) and record device screens as MP4 videos with a live timer (defaulting to the `Movies` folder on macOS and `Videos` on Windows/Linux).
-- **Smart ADB Resolution & Shutdown Policy**: Automatically detects system `PATH`, an optional local `platform-tools` folder next to the app, or a custom executable path, with a **configurable ADB server exit policy** (`Automatic (only if started by A11yAdbUI)`, `Always`, or `Never`).
+- **Bundled ADB & Smart Resolution**: Release packages bundle the latest official Android SDK `platform-tools` (`ADB`) as the default provider across Windows, Linux, and macOS, with automatic fallback to system `PATH` or a custom executable path, plus a **configurable ADB server exit policy** (`Automatic (only if started by A11yAdbUI)`, `Always`, or `Never`).
 - **Keyboard-First & Screen-Reader Ready**: Logical focus order, descriptive accessible labels, and full `Alt+letter` mnemonic support across platforms (including macOS).
 - **Bilingual & Themeable**: Full native English and Arabic UI with automatic LTR/RTL layout switching, plus Dark, Light, and High Contrast themes.
 - **Built-In Updater**: Non-intrusive update checks with SHA-256 verification and native package support (`.exe` on Windows with visible installer wizard, `.deb` on Linux, `.dmg` on macOS, plus portable archives).
 
 ### Planned for Next Release (Roadmap)
 
-The following features are **not yet included in v1.1.0** and are targeted for upcoming releases:
+The following features are **not yet included in v1.2.0** and are targeted for upcoming releases:
 
-- **APK Extraction**: Pull installed APK packages directly to your computer.
-- **Drag-and-Drop APK Installation**: Drag `.apk` files directly onto the Apps tab to install them.
 - **Advanced APK Install Flags**: Optional flags such as allow downgrade (`-d`) and automatically grant runtime permissions (`-g`).
 - **Screenshot Preview & Clipboard Copy**: Visual preview and one-click clipboard copy directly inside the Screen tab.
-- **Per-Platform Bundled ADB (`platform-tools`)**: Ship ADB directly inside each OS release package (v1.1.0 requires installing ADB separately — see [Installing ADB](#installing-adb) below).
 - **Expanded Android Bridge Capabilities**: Deeper integration with companion app endpoints (such as detailed app metadata, permissions inspection, and conditional icon caching).
 
 ---
@@ -71,10 +69,10 @@ A11yAdbUI bundles an optional, lightweight, open-source companion app—**A11yAd
 
 ## Installing ADB {#installing-adb}
 
-> **Note for v1.1.0:** Android Debug Bridge (`ADB` / `platform-tools`) is **not bundled** inside the v1.1.0 release packages. Please install the latest version for your operating system below. Bundling platform-specific `platform-tools` directly inside A11yAdbUI is planned for a future release.
+> **Bundled in v1.2.0:** All official v1.2.0 release packages for Windows, Linux, and macOS **bundle the latest Android SDK `platform-tools` (`ADB`)** and use it by default. You only need to install ADB separately if you run A11yAdbUI from source without fetching `platform-tools`, or if you prefer selecting a custom ADB binary in **Settings → ADB Path**.
 
 ### Windows
-- **Using WinGet (recommended)**:
+- **Using WinGet (optional)**:
   ```powershell
   winget install --id Google.PlatformTools -e
   ```
@@ -113,28 +111,28 @@ adb version
 
 Download the latest release for your operating system from GitHub Releases:
 
-[![Download A11yAdbUI](https://img.shields.io/badge/Download-A11yAdbUI_v1.1.0-0969da?style=for-the-badge&logo=github)](https://github.com/tecwindow/A11yAdbUI/releases)
+[![Download A11yAdbUI](https://img.shields.io/badge/Download-A11yAdbUI_v1.2.0-0969da?style=for-the-badge&logo=github)](https://github.com/tecwindow/A11yAdbUI/releases)
 
 ### Packages by Operating System
 
 #### Windows
-- **Installer Setup**: Download and run `A11yAdbUI_Windows_Installer_v1.1.0.exe` to install A11yAdbUI with Start Menu and optional Desktop shortcuts.
+- **Installer Setup**: Download and run `A11yAdbUI_Windows_Installer_v1.2.0.exe` to install A11yAdbUI with Start Menu and optional Desktop shortcuts.
 - **Windows Package Manager (WinGet)**:
   ```bash
   winget install --id=tecwindow.A11yAdbUI -e
   ```
-- **Portable Archive**: Download `A11yAdbUI_Windows_Portable_v1.1.0.zip`, extract it, and run `A11yAdbUI.exe` directly.
+- **Portable Archive**: Download `A11yAdbUI_Windows_Portable_v1.2.0.zip`, extract it, and run `A11yAdbUI.exe` directly.
 
 #### Linux
-- **Debian / Ubuntu Package**: Download `A11yAdbUI_Linux_Installer_v1.1.0.deb` and install via:
+- **Debian / Ubuntu Package**: Download `A11yAdbUI_Linux_Installer_v1.2.0.deb` and install via:
   ```bash
-  sudo dpkg -i A11yAdbUI_Linux_Installer_v1.1.0.deb
+  sudo dpkg -i A11yAdbUI_Linux_Installer_v1.2.0.deb
   ```
-- **Portable Archive**: Download `A11yAdbUI_Linux_Portable_v1.1.0.tar.gz`, extract it, and run the `A11yAdbUI` binary.
+- **Portable Archive**: Download `A11yAdbUI_Linux_Portable_v1.2.0.tar.gz`, extract it, and run the `A11yAdbUI` binary.
 
 #### macOS
-- **Apple Disk Image**: Download `A11yAdbUI_macOS_Installer_v1.1.0.dmg`, open it, and drag A11yAdbUI into your `Applications` folder.
-- **Portable Archive**: Download `A11yAdbUI_macOS_Portable_v1.1.0.zip`, extract it, and launch the application directly.
+- **Apple Disk Image**: Download `A11yAdbUI_macOS_Installer_v1.2.0.dmg`, open it, and drag A11yAdbUI into your `Applications` folder.
+- **Portable Archive**: Download `A11yAdbUI_macOS_Portable_v1.2.0.zip`, extract it, and launch the application directly.
 
 ---
 
@@ -166,7 +164,7 @@ Download the latest release for your operating system from GitHub Releases:
 - **Operating System**: Windows 10/11 (64-bit), a modern Linux distribution (Ubuntu, Debian, Fedora, Arch Linux, etc.), or macOS 12+.
 - **Python**: [Python 3.11](https://www.python.org/downloads/) or newer.
 - **Git**: For cloning the repository.
-- **ADB**: Latest Android Debug Bridge installed separately (see [Installing ADB](#installing-adb); bundling per-platform `platform-tools` is planned for a future release).
+- **ADB**: Bundled automatically in release packages and local build scripts (`scripts/fetch_platform_tools.py`); optional separate installation is documented in [Installing ADB](#installing-adb).
 
 ### Setup & Commands
 

@@ -1,5 +1,17 @@
 # What's New in A11yAdbUI {#whats-new-title}
 
+## Version 1.2.0 {#v1-2-0}
+
+This release bundles Android Debug Bridge (`ADB` / `platform-tools`) across all operating system packages by default and adds batch APK installation, drag-and-drop install, APK extraction, and a silent uninstall fix on Windows.
+
+- Bundled the latest official Google Android SDK `platform-tools` (`ADB`) inside Windows, Linux, and macOS release packages as the default provider (with automatic fallback to system `PATH` when absent).
+- Added multi-APK batch installation from the Apps tab so you can select and install several `.apk` files at once.
+- Added an accessible live installation report dialog reusing `AccessibleTextEditReadOnly`, displaying real progress (`%v / %m`), per-file results, Copy Report, and Cancel Installation controls.
+- Added drag-and-drop APK installation inside the Apps tab, routed through the same batch installer and live report dialog.
+- Added APK extraction (`E&xtract APK...`, `Alt+X`, and context menu) from connected devices to the computer, supporting both single APKs and split APKs saved inside a folder with safe, collision-free file names.
+- Fixed silent Inno Setup uninstalls on Windows (`UninstallSilent()`) so automated package manager checks and upgrades (such as WinGet and Chocolatey) no longer hang on the custom confirmation modal.
+- Updated English and Arabic translations, the User Guide, and documentation for version 1.2.0.
+
 ## Version 1.1.0 {#v1-1-0}
 
 This release focuses on stability and performance fixes, an updated Android Bridge companion app, a new application icon across platforms, and simpler documentation.
@@ -70,9 +82,6 @@ This release is designed to deliver a modern, comfortable, and seamless desktop 
 
 ### Planned for the Next Release:
 
-- **APK extraction** directly from connected devices to your computer.
-- **Drag-and-drop APK installation** inside the Apps tab.
 - **Advanced APK install flags** (allow downgrade `-d` and grant runtime permissions `-g`).
 - **Screenshot preview and copy to clipboard** directly inside the Screen tab.
-- **Bundled `platform-tools` (ADB)** per operating system (v1.0.0 requires installing ADB separately — see the User Guide).
 - **Expanded Android Bridge features** (deeper metadata, permissions inspection, and conditional icon caching).
