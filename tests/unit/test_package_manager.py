@@ -559,3 +559,47 @@ def test_extract_apk_cancelled_before_start(tmp_path: Path) -> None:
     assert res.success is False
     assert res.error is not None and res.error.is_cancelled is True
     assert client.pulled == []
+
+
+def test_list_packages_populates_installer_and_launchable() -> None:
+    """Verify list_packages parses installer sources (-i -u) and launcher activities."""
+    stdout_f = (
+        "package:/data/app/com.whatsapp/base.apk=com.whatsapp\n"
+        "package:/system/priv-app/SystemUI/SystemUI.apk=com.android.systemui\n"
+        "package:/data/app/com.example.manual/base.apk=com.example.manual\n"
+    )
+    stdout_i = (
+        "package:com.whatsapp  installer=com.android.vending\n"
+        "package:com.android.systemui  installer=null\n"
+        "package:com.example.manual  installer=com.android.packageinstaller\n"
+    )
+    stdout_launch = (
+        "priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true\n"
+        "  com.whatsapp/.Main\n"
+        "  com.example.manual/.LaunchActivity\n"
+    )
+    responses = {
+        "pm list packages -f -u": AdbResult(exit_code=0, stdout=stdout_f, stderr=""),
+        "pm list packages -d": AdbResult(exit_code=0, stdout="", stderr=""),
+        "pm list packages -i -u": AdbResult(exit_code=0, stdout=stdout_i, stderr=""),
+        "cmd package query-activities": AdbResult(exit_code=0, stdout=stdout_launch, stderr=""),
+    }
+    client = FakeAdbClient(responses=responses)
+    bus = EventBus()
+    state = ApplicationState()
+    pkgs = PackageManager(client, OperationManager(bus, state), bus, state).list_packages(
+        "emulator-5554"
+    )
+    by_id = {p.package_name: p for p in pkgs}
+
+    assert by_id["com.whatsapp"].installer == "com.android.vending"
+    assert by_id["com.whatsapp"].installer_category == "play_store"
+    assert by_id["com.whatsapp"].is_launchable is True
+
+    assert by_id["com.android.systemui"].installer is None
+    assert by_id["com.android.systemui"].installer_category == "preinstalled"
+    assert by_id["com.android.systemui"].is_launchable is False
+
+    assert by_id["com.example.manual"].installer == "com.android.packageinstaller"
+    assert by_id["com.example.manual"].installer_category == "sideloaded"
+    assert by_id["com.example.manual"].is_launchable is True

@@ -93,6 +93,12 @@ class PackageManager:
                 if line.startswith("package:"):
                     disabled_packages.add(line[len("package:") :].strip())
 
+        # 3. Query installer sources: "pm list packages -i -u"
+        installers = self._query_package_installers(serial)
+
+        # 4. Query packages that provide a launcher activity
+        launchable_packages = self._query_launchable_packages(serial)
+
         packages: list[PackageInfo] = []
         bridge_enabled = False
         for line in res_f.stdout.splitlines():
@@ -127,12 +133,17 @@ class PackageManager:
             if filter_type == "system" and not is_system:
                 continue
 
+            is_launchable: bool | None = (
+                package_name in launchable_packages if launchable_packages is not None else None
+            )
             packages.append(
                 PackageInfo(
                     package_name=package_name,
                     code_path=code_path,
                     is_system_app=is_system,
                     is_enabled=is_enabled,
+                    installer=installers.get(package_name),
+                    is_launchable=is_launchable,
                 )
             )
 
@@ -142,6 +153,59 @@ class PackageManager:
             "Found %d packages on device %s (filter: %s)", len(packages), serial, filter_type
         )
         return packages
+
+    def _query_package_installers(self, serial: str) -> dict[str, str | None]:
+        """Query installer package names for all packages via 'pm list packages -i -u'."""
+        cmd = AdbCommand(
+            command="shell",
+            arguments=["pm", "list", "packages", "-i", "-u"],
+            target_device=serial,
+        )
+        res = self.adb_client.execute_command(cmd, target_device=serial)
+        installers: dict[str, str | None] = {}
+        if not res.success or not res.stdout:
+            return installers
+
+        for raw_line in res.stdout.splitlines():
+            line = raw_line.strip()
+            if not line.startswith("package:") or "installer=" not in line:
+                continue
+            pkg_part, installer_raw = line.split("installer=", 1)
+            pkg_name = pkg_part[len("package:") :].strip()
+            inst = installer_raw.strip()
+            if pkg_name:
+                installers[pkg_name] = None if not inst or inst.lower() == "null" else inst
+        return installers
+
+    def _query_launchable_packages(self, serial: str) -> set[str] | None:
+        """Return package IDs exposing a MAIN/LAUNCHER activity, or None if unavailable."""
+        cmd = AdbCommand(
+            command="shell",
+            arguments=[
+                "cmd",
+                "package",
+                "query-activities",
+                "--brief",
+                "-a",
+                "android.intent.action.MAIN",
+                "-c",
+                "android.intent.category.LAUNCHER",
+            ],
+            target_device=serial,
+        )
+        res = self.adb_client.execute_command(cmd, target_device=serial)
+        if not res.success or not res.stdout:
+            return None
+
+        launchable: set[str] = set()
+        for raw_line in res.stdout.splitlines():
+            line = raw_line.strip()
+            if not line or "/" not in line or " " in line:
+                continue
+            pkg_name = line.split("/", 1)[0].strip()
+            if pkg_name and _PACKAGE_NAME_RE.fullmatch(pkg_name):
+                launchable.add(pkg_name)
+        return launchable or None
 
     def _add_bridge_metadata(
         self, serial: str, packages: list[PackageInfo], *, bridge_enabled: bool = False
@@ -927,6 +991,7 @@ class PackageManager:
 
 
 _INVALID_FILENAME_CHARS = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
+_PACKAGE_NAME_RE = re.compile(r"[A-Za-z0-9._]+")
 
 
 def _sanitize_filename(name: str) -> str:

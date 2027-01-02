@@ -4,6 +4,18 @@ from dataclasses import dataclass
 
 from a11yadbui.localization import _
 
+PLAY_STORE_INSTALLERS = frozenset({"com.android.vending"})
+SIDELOAD_INSTALLERS = frozenset(
+    {
+        "com.google.android.packageinstaller",
+        "com.android.packageinstaller",
+        "com.miui.packageinstaller",
+        "com.samsung.android.packageinstaller",
+        "com.android.shell",
+        "adb",
+    }
+)
+
 
 @dataclass(frozen=True)
 class PackageInfo:
@@ -18,6 +30,7 @@ class PackageInfo:
     installer: str | None = None
     code_path: str | None = None
     icon_id: str | None = None
+    is_launchable: bool | None = None
 
     @property
     def display_name(self) -> str:
@@ -33,6 +46,22 @@ class PackageInfo:
     def state_label(self) -> str:
         """Readable label for application enabled state."""
         return _("Enabled") if self.is_enabled else _("Disabled")
+
+    @property
+    def installer_category(self) -> str:
+        """Language-independent installer source category.
+
+        Returns one of: ``"play_store"``, ``"sideloaded"``, ``"preinstalled"``,
+        or ``"other_store"``.
+        """
+        raw = (self.installer or "").strip().lower()
+        if raw in PLAY_STORE_INSTALLERS:
+            return "play_store"
+        if raw in SIDELOAD_INSTALLERS:
+            return "sideloaded"
+        if not raw or raw == "null":
+            return "preinstalled" if self.is_system_app else "sideloaded"
+        return "other_store"
 
 
 @dataclass(frozen=True)

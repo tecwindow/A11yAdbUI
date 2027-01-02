@@ -196,6 +196,76 @@ class AppsTab(QWidget):
 
         layout.addLayout(filter_layout)
 
+        # Secondary filter and sort bar
+        sort_filter_layout = QHBoxLayout()
+        sort_filter_layout.setSpacing(8)
+
+        status_label = QLabel(_("Status:"), self)
+        sort_filter_layout.addWidget(status_label)
+
+        self.status_combo = QComboBox(self)
+        self.status_combo.addItem(_("All Statuses"), "all")
+        self.status_combo.addItem(_("Enabled"), "enabled")
+        self.status_combo.addItem(_("Disabled"), "disabled")
+        self.status_combo.setAccessibleName(_("Filter application status"))
+        self.status_combo.currentIndexChanged.connect(self._apply_filter)
+        status_label.setBuddy(self.status_combo)
+        sort_filter_layout.addWidget(self.status_combo)
+
+        source_label = QLabel(_("Source:"), self)
+        sort_filter_layout.addWidget(source_label)
+
+        self.source_combo = QComboBox(self)
+        self.source_combo.addItem(_("All Sources"), "all")
+        self.source_combo.addItem(_("Google Play Store"), "play_store")
+        self.source_combo.addItem(_("Sideloaded / Manual"), "sideloaded")
+        self.source_combo.addItem(_("OEM / Other Store"), "other_store")
+        self.source_combo.addItem(_("Preinstalled (System)"), "preinstalled")
+        self.source_combo.setAccessibleName(_("Filter installation source"))
+        self.source_combo.currentIndexChanged.connect(self._apply_filter)
+        source_label.setBuddy(self.source_combo)
+        sort_filter_layout.addWidget(self.source_combo)
+
+        launchable_label = QLabel(_("Launch:"), self)
+        sort_filter_layout.addWidget(launchable_label)
+
+        self.launchable_combo = QComboBox(self)
+        self.launchable_combo.addItem(_("All"), "all")
+        self.launchable_combo.addItem(_("Launchable Only"), "launchable")
+        self.launchable_combo.addItem(_("Background / Services Only"), "background")
+        self.launchable_combo.setAccessibleName(_("Filter launchable applications"))
+        self.launchable_combo.currentIndexChanged.connect(self._apply_filter)
+        launchable_label.setBuddy(self.launchable_combo)
+        sort_filter_layout.addWidget(self.launchable_combo)
+
+        sort_label = QLabel(_("Sort by:"), self)
+        sort_filter_layout.addWidget(sort_label)
+
+        self.sort_combo = QComboBox(self)
+        self.sort_combo.addItem(_("Name"), "name")
+        self.sort_combo.addItem(_("Package ID"), "package_id")
+        self.sort_combo.addItem(_("Type"), "type")
+        self.sort_combo.addItem(_("Status"), "status")
+        self.sort_combo.addItem(_("Version"), "version")
+        self.sort_combo.setAccessibleName(_("Sort applications by"))
+        self.sort_combo.currentIndexChanged.connect(self._apply_filter)
+        sort_label.setBuddy(self.sort_combo)
+        sort_filter_layout.addWidget(self.sort_combo)
+
+        order_label = QLabel(_("Order:"), self)
+        sort_filter_layout.addWidget(order_label)
+
+        self.sort_order_combo = QComboBox(self)
+        self.sort_order_combo.addItem(_("Ascending"), "asc")
+        self.sort_order_combo.addItem(_("Descending"), "desc")
+        self.sort_order_combo.setAccessibleName(_("Sort order"))
+        self.sort_order_combo.currentIndexChanged.connect(self._apply_filter)
+        order_label.setBuddy(self.sort_order_combo)
+        sort_filter_layout.addWidget(self.sort_order_combo)
+
+        sort_filter_layout.addStretch()
+        layout.addLayout(sort_filter_layout)
+
         # Applications Table
         self.table = AccessibleTableWidget(self)
         self.table.setColumnCount(4)
@@ -289,6 +359,17 @@ class AppsTab(QWidget):
                 "Manage installed Android applications, install APKs, uninstall, and view details."
             ),
             self.search_input: _("Type text to filter the applications table."),
+            self.type_combo: _("Filter between all, user, and system applications."),
+            self.status_combo: _("Filter between all, enabled, and disabled applications."),
+            self.source_combo: _(
+                "Filter applications by installer source such as Google Play Store, "
+                "sideloaded APKs, OEM stores, or preinstalled system apps."
+            ),
+            self.launchable_combo: _(
+                "Filter between applications with a launcher icon and background services only."
+            ),
+            self.sort_combo: _("Choose the field used to sort the applications table."),
+            self.sort_order_combo: _("Choose ascending or descending sort order."),
             self.refresh_btn: _("Reload installed packages from active device."),
             self.table: _(
                 "List of installed applications. Navigate with Up and Down arrow keys. "
@@ -327,10 +408,21 @@ class AppsTab(QWidget):
             is_connected = bool(self._get_active_serial())
             self.refresh_btn.setEnabled(is_connected)
             self.install_btn.setEnabled(is_connected)
-            self.search_input.setEnabled(is_connected)
-            self.type_combo.setEnabled(is_connected)
+            for ctrl in self._filter_controls():
+                ctrl.setEnabled(is_connected)
             self._on_table_selection_changed()
             self._focus_keeper.restore(alternatives=[self.install_btn])
+
+    def _filter_controls(self) -> list[QWidget]:
+        return [
+            self.search_input,
+            self.type_combo,
+            self.status_combo,
+            self.source_combo,
+            self.launchable_combo,
+            self.sort_combo,
+            self.sort_order_combo,
+        ]
 
     def on_cancel_install_clicked(self) -> None:
         """Request cancellation of the running APK installation."""
@@ -400,14 +492,13 @@ class AppsTab(QWidget):
             device = self.device_manager.get_current_device()
 
         is_connected = device is not None and device.state == DeviceState.CONNECTED
+        filter_controls = self._filter_controls()
         if not is_connected:
-            self._focus_keeper.park(
-                [self.refresh_btn, self.install_btn, self.search_input, self.type_combo]
-            )
+            self._focus_keeper.park([self.refresh_btn, self.install_btn, *filter_controls])
         self.refresh_btn.setEnabled(is_connected)
         self.install_btn.setEnabled(is_connected)
-        self.search_input.setEnabled(is_connected)
-        self.type_combo.setEnabled(is_connected)
+        for ctrl in filter_controls:
+            ctrl.setEnabled(is_connected)
 
         if not is_connected or device is None:
             self._clear_packages()
@@ -733,12 +824,27 @@ class AppsTab(QWidget):
         self._filter_timer.stop()
         search_query = self.search_input.text().strip().lower()
         filter_index = self.type_combo.currentIndex()  # 0: All, 1: User, 2: System
+        status_filter = str(self.status_combo.currentData() or "all")
+        source_filter = str(self.source_combo.currentData() or "all")
+        launchable_filter = str(self.launchable_combo.currentData() or "all")
+        sort_by = str(self.sort_combo.currentData() or "name")
+        descending = str(self.sort_order_combo.currentData() or "asc") == "desc"
 
         filtered: list[PackageInfo] = []
         for pkg in self._all_packages:
             if filter_index == 1 and pkg.is_system_app:
                 continue
             if filter_index == 2 and not pkg.is_system_app:
+                continue
+            if status_filter == "enabled" and not pkg.is_enabled:
+                continue
+            if status_filter == "disabled" and pkg.is_enabled:
+                continue
+            if source_filter != "all" and pkg.installer_category != source_filter:
+                continue
+            if launchable_filter == "launchable" and pkg.is_launchable is not True:
+                continue
+            if launchable_filter == "background" and pkg.is_launchable is not False:
                 continue
 
             if search_query:
@@ -749,8 +855,43 @@ class AppsTab(QWidget):
 
             filtered.append(pkg)
 
+        filtered = self._sort_packages(filtered, sort_by=sort_by, descending=descending)
         self._displayed_packages = filtered
         self._populate_table(filtered)
+
+    @staticmethod
+    def _sort_packages(
+        packages: list[PackageInfo], *, sort_by: str, descending: bool
+    ) -> list[PackageInfo]:
+        """Sort packages by the selected field while keeping missing versions at the bottom."""
+        if sort_by == "version":
+            with_version = [p for p in packages if p.version_code is not None or p.version_name]
+            without_version = [
+                p for p in packages if not (p.version_code is not None or p.version_name)
+            ]
+            with_version.sort(key=_version_sort_key, reverse=descending)
+            without_version.sort(key=lambda p: (p.display_name.casefold(), p.package_name))
+            return with_version + without_version
+
+        if sort_by == "package_id":
+            return sorted(packages, key=lambda p: p.package_name.casefold(), reverse=descending)
+        if sort_by == "type":
+            return sorted(
+                packages,
+                key=lambda p: (p.is_system_app, p.display_name.casefold(), p.package_name),
+                reverse=descending,
+            )
+        if sort_by == "status":
+            return sorted(
+                packages,
+                key=lambda p: (not p.is_enabled, p.display_name.casefold(), p.package_name),
+                reverse=descending,
+            )
+        return sorted(
+            packages,
+            key=lambda p: (p.display_name.casefold(), p.package_name),
+            reverse=descending,
+        )
 
     def _report_bridge_failure(self) -> None:
         """Explain plain package names when the companion app failed to answer.
@@ -1375,3 +1516,10 @@ class AppsTab(QWidget):
             self._set_status_message(busy_msg, is_alert=True)
             if install_dialog is not None:
                 install_dialog.mark_finished(busy_msg, had_errors=True)
+
+
+def _version_sort_key(pkg: PackageInfo) -> tuple[tuple[int, ...], int, str, str]:
+    """Compare package versions numerically when possible, falling back to text."""
+    numeric_parts = tuple(int(part) for part in re.findall(r"\d+", pkg.version_name or ""))
+    code = pkg.version_code if pkg.version_code is not None else -1
+    return (numeric_parts, code, (pkg.version_name or "").casefold(), pkg.package_name)

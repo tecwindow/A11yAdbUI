@@ -232,17 +232,24 @@ def test_apps_tab_shows_names_and_icons(harness: Harness) -> None:
 
     harness.connect()
 
+    def _item_for(package_name: str):  # type: ignore[no-untyped-def]
+        for row in range(table.rowCount()):
+            candidate = table.item(row, 0)
+            if candidate is not None and candidate.toolTip() == package_name:
+                return candidate
+        return None
+
     def icon_shown() -> bool:
-        item = table.item(0, 0)
+        item = _item_for("com.whatsapp")
         return item is not None and not item.icon().isNull()
 
     harness.until(icon_shown)
-    first = table.item(0, 0)
-    second = table.item(1, 0)
-    assert first is not None and second is not None
-    assert first.text() == "واتساب"
-    assert first.toolTip() == "com.whatsapp"
-    assert second.icon().isNull()
+    whatsapp = _item_for("com.whatsapp")
+    other = _item_for("com.other")
+    assert whatsapp is not None and other is not None
+    assert whatsapp.text() == "واتساب"
+    assert whatsapp.toolTip() == "com.whatsapp"
+    assert other.icon().isNull()
 
     # Icons survive filtering, and are not requested again.
     harness.window.apps_tab.search_input.setText("واتساب")
